@@ -1,0 +1,14 @@
+city_original,raw_row_count,dedup_row_count,city_clean,was_changed,change_reason
+Bengaluru,80300,79411,Bengaluru,False,no change
+bengaluru ,11624,11500,Bengaluru,True,trailing whitespace + lowercase
+Bangalore,11578,11470,Bengaluru,True,legacy alias / abbreviation
+BLR,11501,11370,Bengaluru,True,legacy alias / abbreviation
+Gurugram,42640,42169,Gurugram,False,no change
+Gurgaon,9228,9112,Gurugram,True,legacy alias / abbreviation
+gurugram,9088,8983,Gurugram,True,lowercase
+Hyderabad,42111,41667,Hyderabad,False,no change
+hyderabad ,9041,8945,Hyderabad,True,trailing whitespace + lowercase
+Hyd,9035,8932,Hyderabad,True,legacy alias / abbreviation
+Mumbai,72839,72062,Mumbai,False,no change
+Bombay,15687,15521,Mumbai,True,legacy alias / abbreviation
+mumbai,15577,15405,Mumbai,True,lowercase

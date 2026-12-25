@@ -1,0 +1,135 @@
+{
+  "ols_night_orders_clustered": {
+    "intercept": {
+      "coef": 0.07963352789206751,
+      "se_clustered": 0.0016244787606809717,
+      "t_stat": 49.02097203085968,
+      "p_value": 0.0,
+      "ci_lo": 0.07644960800236819,
+      "ci_hi": 0.08281744778176683
+    },
+    "treatment_wk1": {
+      "coef": 0.023883393143101617,
+      "se_clustered": 0.0025322967591254863,
+      "t_stat": 9.431514318783714,
+      "p_value": 0.0,
+      "ci_lo": 0.018920182657898993,
+      "ci_hi": 0.02884660362830424
+    },
+    "week_trend_ctrl": {
+      "coef": 0.0004664625394699348,
+      "se_clustered": 0.00030032912691871025,
+      "t_stat": 1.5531711634356122,
+      "p_value": 0.12038978342036266,
+      "ci_lo": -0.00012217173744216822,
+      "ci_hi": 0.0010550968163820379
+    },
+    "treatment_x_week": {
+      "coef": -0.0033746596603886486,
+      "se_clustered": 0.0004485998171463656,
+      "t_stat": -7.522650548222563,
+      "p_value": 5.484501741648273e-14,
+      "ci_lo": -0.004253899152402108,
+      "ci_hi": -0.002495420168375189
+    }
+  },
+  "ols_night_conv_clustered": {
+    "intercept": {
+      "coef": 0.06705897362293856,
+      "se_clustered": 0.0012980413525947225,
+      "t_stat": 51.66166200243997,
+      "p_value": 0.0,
+      "ci_lo": 0.0645148593013416,
+      "ci_hi": 0.06960308794453551
+    },
+    "treatment_wk1": {
+      "coef": 0.016017621314970254,
+      "se_clustered": 0.001957952051637695,
+      "t_stat": 8.180803662465888,
+      "p_value": 2.220446049250313e-16,
+      "ci_lo": 0.01218010578003423,
+      "ci_hi": 0.019855136849906276
+    },
+    "week_trend_ctrl": {
+      "coef": 0.00041121606043625913,
+      "se_clustered": 0.000230696013470655,
+      "t_stat": 1.7825018050802452,
+      "p_value": 0.07467465857334155,
+      "ci_lo": -4.0939820909739744e-05,
+      "ci_hi": 0.000863371941782258
+    },
+    "treatment_x_week": {
+      "coef": -0.0024188538866350834,
+      "se_clustered": 0.0003329458724370712,
+      "t_stat": -7.26500637755244,
+      "p_value": 3.794742298168785e-13,
+      "ci_lo": -0.003071415810560335,
+      "ci_hi": -0.0017662919627098315
+    }
+  },
+  "ols_night_var_cm_clustered": {
+    "intercept": {
+      "coef": 4.661943500621935,
+      "se_clustered": 0.11406981297774604,
+      "t_stat": 40.8692131504716,
+      "p_value": 0.0,
+      "ci_lo": 4.43837077369882,
+      "ci_hi": 4.88551622754505
+    },
+    "treatment_wk1": {
+      "coef": -1.1156664301255166,
+      "se_clustered": 0.1513322172958953,
+      "t_stat": -7.372299501461,
+      "p_value": 1.7075230118734908e-13,
+      "ci_lo": -1.4122721280656487,
+      "ci_hi": -0.8190607321853844
+    },
+    "week_trend_ctrl": {
+      "coef": 0.040950876881229004,
+      "se_clustered": 0.02341146269610898,
+      "t_stat": 1.7491806220221815,
+      "p_value": 0.08026710678661697,
+      "ci_lo": -0.004934747190487539,
+      "ci_hi": 0.08683650095294554
+    },
+    "treatment_x_week": {
+      "coef": -0.13602788327768423,
+      "se_clustered": 0.031200104961806453,
+      "t_stat": -4.3598533865255416,
+      "p_value": 1.3045871982475532e-05,
+      "ci_lo": -0.19717896579904626,
+      "ci_hi": -0.07487680075632219
+    }
+  },
+  "early_wks1_2_vs_late_wks7_8_orders_did": {
+    "early_diff_per_user_2wks": 0.05048,
+    "late_diff_per_user_2wks": 0.00609,
+    "did_late_minus_early": -0.04439,
+    "ci_95_lo": -0.05621,
+    "ci_95_hi": -0.03272,
+    "p_value": 0.0
+  },
+  "integrity": {
+    "total_assigned_users": 42000,
+    "treatment_users": 21098,
+    "control_users": 20902,
+    "treatment_share_pct": 50.2333,
+    "srm_chi2": 0.9147,
+    "srm_p_value": 0.3389,
+    "srm_pass": true,
+    "duplicate_assignments": 0,
+    "missing_assignments": 0,
+    "assignment_dates": {
+      "2026-09-28": 42000
+    },
+    "city_homogeneity_chi2": 2.4062,
+    "city_homogeneity_p_value": 0.4925,
+    "city_homogeneity_dof": 3,
+    "pre_launch_night_orders": 0
+  },
+  "total_cal_store_cost_inr": 2060800.0,
+  "treat_var_cm_per_night_order_inr": 34.4286,
+  "ctrl_var_cm_per_night_order_inr": 59.1301,
+  "total_subsidy_cost_inr_observed": 342910.63,
+  "scaled_night_var_cm_diff_all_42k_inr": -534832.71
+}

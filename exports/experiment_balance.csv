@@ -1,0 +1,14 @@
+covariate,denominator,treat_n,ctrl_n,treat_mean,ctrl_mean,diff_treat_minus_ctrl,smd,t_or_chi2_stat,p_value,balanced_flag
+Account tenure at launch (days),All assigned,21098,20902,253.6172,256.5688,-2.9516,-0.02555,-2.618,0.0088,MINOR_DIFF
+Pre-launch orders per user (Wks 1-8),All assigned,21098,20902,3.4076,3.4141,-0.0065,-0.00215,-0.2202,0.8257,BALANCED
+"Pre-launch GMV per user (INR, Wks 1-8)",All assigned,21098,20902,1961.7794,1972.9106,-11.1312,-0.00607,-0.6223,0.5337,BALANCED
+Pre-launch discount per user (INR),All assigned,21098,20902,40.2372,40.5344,-0.2972,-0.00499,-0.5111,0.6093,BALANCED
+Pre-launch promo orders per user,All assigned,21098,20902,0.6129,0.6176,-0.0046,-0.0052,-0.5325,0.5944,BALANCED
+Pre-launch refunded GMV per user (INR),All assigned,21098,20902,36.4905,34.5371,1.9534,0.01454,1.4898,0.1363,BALANCED
+Pre-launch active buyer share,All assigned,21098,20902,0.8682,0.8577,0.0105,0.03059,3.1336,0.0017,MINOR_DIFF
+Pre-launch night orders per user,All assigned,21098,20902,0.0,0.0,0.0,0.0,0.0,1.0,BALANCED
+"Pre-launch customer AOV (INR, buyers only)",Pre-launch buyers,18317,17927,575.664,578.4925,-2.8285,-0.01576,-1.5004,0.1335,BALANCED
+City share: Bengaluru,All assigned,21098,20902,0.3439,0.3406,0.0033,0.00692,2.4062,0.4925,BALANCED
+City share: Gurugram,All assigned,21098,20902,0.1767,0.1817,-0.005,-0.01293,2.4062,0.4925,BALANCED
+City share: Hyderabad,All assigned,21098,20902,0.1767,0.1785,-0.0018,-0.00484,2.4062,0.4925,BALANCED
+City share: Mumbai,All assigned,21098,20902,0.3027,0.2992,0.0035,0.00768,2.4062,0.4925,BALANCED

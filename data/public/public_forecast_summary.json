@@ -1,0 +1,29 @@
+{
+  "history_days": 56,
+  "train_days": 42,
+  "val_days": 14,
+  "forecast_days": 28,
+  "residual_sigma_orders_per_day": 25.49,
+  "total_28d_forecast_orders": 13433.0,
+  "avg_daily_forecast_orders": 479.7,
+  "validation_metrics": [
+    {
+      "model": "Seasonal Naive (7-day lag)",
+      "mae": 19.36,
+      "rmse": 27.33,
+      "mape_pct": 3.91
+    },
+    {
+      "model": "Day-of-Week Mean",
+      "mae": 23.4,
+      "rmse": 29.34,
+      "mape_pct": 4.76
+    },
+    {
+      "model": "OLS (Day-of-Week + Linear Trend)",
+      "mae": 23.6,
+      "rmse": 26.7,
+      "mape_pct": 4.61
+    }
+  ]
+}

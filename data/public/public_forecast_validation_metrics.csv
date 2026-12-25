@@ -1,0 +1,4 @@
+model,mae,rmse,mape_pct
+Seasonal Naive (7-day lag),19.36,27.33,3.91
+Day-of-Week Mean,23.4,29.34,4.76
+OLS (Day-of-Week + Linear Trend),23.6,26.7,4.61

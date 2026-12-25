@@ -1,0 +1,42 @@
+{
+  "agg_daily_city_period_exp": {
+    "total_cells": 1344,
+    "zero_refund_cells": 31,
+    "primary_suppressed_1_to_19": 1298,
+    "secondary_suppressed": 0,
+    "total_suppressed": 1298,
+    "disclosed_ge_20": 15
+  },
+  "agg_daily_city_hour_band": {
+    "total_cells": 2016,
+    "zero_refund_cells": 158,
+    "primary_suppressed_1_to_19": 1854,
+    "secondary_suppressed": 0,
+    "total_suppressed": 1854,
+    "disclosed_ge_20": 4
+  },
+  "agg_weekly_city_hour_band_exp": {
+    "total_cells": 576,
+    "zero_refund_cells": 3,
+    "primary_suppressed_1_to_19": 361,
+    "secondary_suppressed": 4,
+    "total_suppressed": 365,
+    "disclosed_ge_20": 208
+  },
+  "agg_window_city_hour_exp": {
+    "total_cells": 320,
+    "zero_refund_cells": 1,
+    "primary_suppressed_1_to_19": 86,
+    "secondary_suppressed": 10,
+    "total_suppressed": 96,
+    "disclosed_ge_20": 223
+  },
+  "agg_store_weekly": {
+    "total_cells": 352,
+    "zero_refund_cells": 0,
+    "primary_suppressed_1_to_19": 244,
+    "secondary_suppressed": 4,
+    "total_suppressed": 248,
+    "disclosed_ge_20": 104
+  }
+}

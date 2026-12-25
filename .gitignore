@@ -1,0 +1,42 @@
+# Python & tooling
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Raw source data & original competition static files (preserved locally, never published)
+orders.csv
+customers.csv
+riders.csv
+experiment_assignment.csv
+stores.csv
+cost_rider_by_hour.csv
+cost_sheet.json
+DATASET_README.md
+questions.md
+data/raw/
+
+# ALL derived row-level & intermediate local artifacts (never commit publicly)
+data/processed/
+
+# Row-level audit & raw-timestamp metadata exports (kept locally, replaced by data/public/)
+exports/duplicate_audit.csv
+exports/refund_link_audit.csv
+exports/data_inventory.csv
+exports/phase2_cleaning_metrics.json
+
+# NOTE: Public Streamlit Cloud dashboard reads EXCLUSIVELY from:
+#   - data/public/**   (~0.44 MB, aggregate-only, zero row-level IDs, k >= 20 enforced)
+#   - sql/*.sql        (read-only query text viewer on Page 7)
+#   - dashboard/** & .streamlit/config.toml

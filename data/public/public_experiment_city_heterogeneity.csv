@@ -1,0 +1,5 @@
+city_clean,treat_n,ctrl_n,treat_night_orders_per_user,ctrl_night_orders_per_user,lift_night_orders_pct,orders_p_value,treat_conv_pct,ctrl_conv_pct,diff_conv_pp,treat_night_var_cm_per_user,ctrl_night_var_cm_per_user,diff_night_var_cm_per_user,night_var_cm_p_value,diff_total_var_cm_per_user
+Bengaluru,7255,7119,0.7359,0.6646,10.74,0.005675,21.34,21.65,-0.31,26.15,39.09,-12.94,0.0,1.35
+Gurugram,3729,3798,0.7654,0.628,21.88,0.000146,21.53,20.54,1.0,25.88,36.46,-10.58,0.0,-5.52
+Hyderabad,3727,3731,0.7124,0.6449,10.47,0.055766,20.74,21.09,-0.35,24.55,39.4,-14.85,0.0,-23.34
+Mumbai,6387,6254,0.7681,0.6503,18.12,2.1e-05,22.2,21.07,1.13,25.79,38.34,-12.55,0.0,-10.27

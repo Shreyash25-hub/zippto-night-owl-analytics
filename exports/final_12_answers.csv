@@ -1,0 +1,13 @@
+question_number,question,answer,primary_value,sql_file,validation_target,pandas_sql_check
+1,How many delivered orders are there after cleaning (all 16 weeks)?,"316,981 delivered orders (173,726 since launch; 143,255 pre-launch)",316981,sql/q01_delivered_orders.sql,"316,981",MATCH
+2,What is the net GMV (GMV minus refunds) by city since launch? Rank the cities.,"#1 Bengaluru: ₹32,123,771.74 | #2 Mumbai: ₹29,164,027.49 | #3 Gurugram: ₹17,017,372.66 | #4 Hyderabad: ₹16,815,852.52","Total: ₹95,121,024.41",sql/q02_city_net_gmv.sql,Rank highest to lowest,MATCH
+3,What share of orders since launch are night orders (%)?,"16.89% (29,343 night / 173,726 total; 144,383 day)",16.8904%,sql/q03_night_order_share.sql,"~16.89% (29,343 / 173,726)",MATCH
+4,What is the average order value (GMV) of night orders and of day orders since launch?,Night: ₹475.08 | Day: ₹575.30,Night ₹475.08 / Day ₹575.30,sql/q04_aov.sql,Night ~₹475.08 / Day ~₹575.30,MATCH
+5,What is the on-time % (delivered within promised minutes) for night and day orders since launch?,Night: 80.31% | Day: 66.58%,Night 80.3122% / Day 66.5840%,sql/q05_on_time.sql,Night ~80.31% / Day ~66.58%,MATCH
+6,What is the contribution margin per order for night and day orders since launch?,Night: ₹-24.36 | Day: ₹94.88,Night ₹-24.3633 / Day ₹94.8829,sql/q06_contribution_margin.sql,Full CM incl. 896 store-nights,MATCH
+7,Which city has the most negative contribution margin per night order?,"Hyderabad (₹-54.67 / night order; ₹-276,700.42 total)",Hyderabad (₹-54.6731),sql/q07_worst_city.sql,Derived from full night CM,MATCH
+8,What is the night repeat rate (% of night customers with 2+ night orders since launch)?,"85.72% (7,687 / 8,968 night customers)",85.7159%,sql/q08_repeat_rate.sql,~85.72%,MATCH
+9,What is the refund rate (refunded GMV as % of GMV) for night and day orders since launch?,Night: 2.72% | Day: 1.81%,Night 2.7188% / Day 1.8104%,sql/q09_refund_rate.sql,Night ~2.72% / Day ~1.81%,MATCH
+10,How many duplicate order rows did you remove?,"3,702 duplicate rows removed (340,249 raw - 336,547 unique IDs)",3702,sql/q10_duplicates.sql,"3,702",MATCH
+11,How many raw rows have timestamps stamped in UTC?,"102,224 raw rows (30.04% of 340,249 raw rows)",102224,sql/q11_utc_timestamps.sql,"102,224",MATCH
+12,Experiment: night orders per assigned user (control vs free_delivery) and % lift?,Control: 0.6501 | Free Delivery: 0.7467 | Relative Lift: +14.86%,+14.8550%,sql/q12_experiment_lift.sql,Ctrl ~0.6501 / Treat ~0.7467 / Lift ~14.85%,MATCH

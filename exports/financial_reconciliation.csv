@@ -1,0 +1,34 @@
+scope,delivered_orders,step,step_type,total_inr,per_order_inr,pct_of_gmv
+Overall,173726,1. Gross GMV,base,97003805.44,558.3724,100.0
+Overall,173726,2. Discounts,delta,-2011185.76,-11.5768,-2.0733
+Overall,173726,3. Net Goods Value (GMV - Discount),subtotal,94992619.68,546.7956,97.9267
+Overall,173726,4. Goods Contribution (22% × Net Goods),subtotal,20898376.33,120.295,21.5439
+Overall,173726,5. Delivery Fee Revenue,delta,2505470.0,14.422,2.5829
+Overall,173726,6. Refund Impact (22% × Negative Refund GMV),delta,-414211.83,-2.3843,-0.427
+Overall,173726,7. Rider Cost,delta,-6728164.0,-38.7286,-6.936
+Overall,173726,8. Packaging Cost (₹7/order),delta,-1216082.0,-7.0,-1.2536
+Overall,173726,9. Contribution Before Fixed Store Costs,subtotal,15045388.5,86.6041,15.5101
+Overall,173726,10. Fixed Night Store Cost (Calendar),delta,-2060800.0,-11.8624,-2.1245
+Overall,173726,11. Full Contribution Margin,total,12984588.5,74.7418,13.3856
+Night (00-04 IST),29343,1. Gross GMV,base,13940154.26,475.076,100.0
+Night (00-04 IST),29343,2. Discounts,delta,-318078.94,-10.84,-2.2817
+Night (00-04 IST),29343,3. Net Goods Value (GMV - Discount),subtotal,13622075.32,464.2359,97.7183
+Night (00-04 IST),29343,4. Goods Contribution (22% × Net Goods),subtotal,2996856.57,102.1319,21.498
+Night (00-04 IST),29343,5. Delivery Fee Revenue,delta,339725.0,11.5777,2.437
+Night (00-04 IST),29343,6. Refund Impact (22% × Negative Refund GMV),delta,-83379.62,-2.8416,-0.5981
+Night (00-04 IST),29343,7. Rider Cost,delta,-1701894.0,-58.0,-12.2086
+Night (00-04 IST),29343,8. Packaging Cost (₹7/order),delta,-205401.0,-7.0,-1.4734
+Night (00-04 IST),29343,9. Contribution Before Fixed Store Costs,subtotal,1345906.95,45.8681,9.6549
+Night (00-04 IST),29343,10. Fixed Night Store Cost (Calendar),delta,-2060800.0,-70.2314,-14.7832
+Night (00-04 IST),29343,11. Full Contribution Margin,total,-714893.05,-24.3633,-5.1283
+Day (04-24 IST),144383,1. Gross GMV,base,83063651.18,575.3008,100.0
+Day (04-24 IST),144383,2. Discounts,delta,-1693106.82,-11.7265,-2.0383
+Day (04-24 IST),144383,3. Net Goods Value (GMV - Discount),subtotal,81370544.36,563.5743,97.9617
+Day (04-24 IST),144383,4. Goods Contribution (22% × Net Goods),subtotal,17901519.76,123.9863,21.5516
+Day (04-24 IST),144383,5. Delivery Fee Revenue,delta,2165745.0,15.0,2.6073
+Day (04-24 IST),144383,6. Refund Impact (22% × Negative Refund GMV),delta,-330832.21,-2.2914,-0.3983
+Day (04-24 IST),144383,7. Rider Cost,delta,-5026270.0,-34.8121,-6.0511
+Day (04-24 IST),144383,8. Packaging Cost (₹7/order),delta,-1010681.0,-7.0,-1.2168
+Day (04-24 IST),144383,9. Contribution Before Fixed Store Costs,subtotal,13699481.55,94.8829,16.4928
+Day (04-24 IST),144383,10. Fixed Night Store Cost (Calendar),delta,-0.0,-0.0,-0.0
+Day (04-24 IST),144383,11. Full Contribution Margin,total,13699481.55,94.8829,16.4928

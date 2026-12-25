@@ -1,0 +1,18 @@
+scope,component,row_type,diff_inr_per_assigned_user
+Night (Variable Bridge),"1. Direct Fee Subsidy
+(baseline orders)",delta,-16.2532
+Night (Variable Bridge),"2. Incremental Demand
+(new night orders CM)",delta,3.325
+Night (Variable Bridge),"3. Basket / Discount /
+Refund Mix Shift",delta,0.1941
+Night (Variable Bridge),"Net Night Δ Var. CM
+(Treat − Control)",total,-12.7341
+Line-Item Night Bridge,Δ Goods Contribution,delta,10.0533
+Line-Item Night Bridge,Δ Delivery Fee Revenue,delta,-16.2532
+Line-Item Night Bridge,Δ Refund Impact,delta,-0.2567
+Line-Item Night Bridge,Δ Rider Cost (cost sign),delta,-5.6014
+Line-Item Night Bridge,Δ Packaging Cost (cost sign),delta,-0.676
+Line-Item Night Bridge,Net Night Δ Var. CM,total,-12.7341
+Total (Night + Day),Net Night Δ Var. CM,delta,-12.7341
+Total (Night + Day),Net Day Δ Var. CM (spillover),delta,4.9814
+Total (Night + Day),Combined Total Δ Var. CM,total,-7.7527
