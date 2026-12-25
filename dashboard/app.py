@@ -28,11 +28,13 @@ from dashboard.components.filters import render_sidebar_filters
 from dashboard.components.theme import inject_custom_css
 from dashboard.pages import (
     answer_table,
+    ask_the_data,
     business_performance,
     customer_analysis,
     data_quality,
     executive_overview,
     experiment_analysis,
+    forecast,
     unit_economics,
 )
 
@@ -44,6 +46,8 @@ PAGES = {
     "5. Customer Analysis": customer_analysis.render,
     "6. Data Quality": data_quality.render,
     "7. Answer Table": answer_table.render,
+    "8. Demand Forecast": forecast.render,
+    "9. Ask the Data": ask_the_data.render,
 }
 
 
@@ -68,7 +72,7 @@ def main() -> None:
     st.sidebar.markdown("---")
     st.sidebar.caption(
         "Night = 00:00–04:00 IST · Launch = 28 Sep 2026 IST · "
-        "All metrics computed live from verified DuckDB/Parquet outputs."
+        "All metrics served from verified aggregate-only public tables (k ≥ 20)."
     )
 
     PAGES[page_name](data, fs)

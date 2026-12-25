@@ -32,6 +32,9 @@ def inject_custom_css() -> None:
             background-color: {BG_CARD};
             border-right: 1px solid {BORDER_SUBTLE};
         }}
+        [data-testid="stSidebarNav"] {{
+            display: none !important;
+        }}
         .block-container {{
             padding-top: 1.5rem;
             padding-bottom: 2.5rem;
@@ -106,6 +109,91 @@ def inject_custom_css() -> None:
             font-size: 0.9rem;
             color: {TEXT_PRIMARY};
             margin: 0.6rem 0 1.0rem 0;
+        }}
+        .exec-takeaway {{
+            background: linear-gradient(135deg, #0D1F2D 0%, #111827 100%);
+            border: 1px solid #1E3A4C;
+            border-left: 4px solid {ACCENT_TEAL};
+            border-radius: 8px;
+            padding: 0.85rem 1.15rem;
+            font-size: 0.9rem;
+            line-height: 1.48;
+            color: {TEXT_PRIMARY};
+            margin: 0.25rem 0 0.95rem 0;
+        }}
+        .qa-card {{
+            background-color: {BG_CARD};
+            border: 1px solid {BORDER_SUBTLE};
+            border-left: 3px solid {ACCENT_TEAL};
+            border-radius: 8px;
+            padding: 0.85rem 1.05rem;
+            margin-bottom: 0.6rem;
+        }}
+        .qa-top {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.3rem;
+        }}
+        .qa-num {{
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: {ACCENT_TEAL};
+        }}
+        .badge-match {{
+            font-size: 0.71rem;
+            font-weight: 700;
+            color: #5EEAD4;
+            background-color: #0D2D2B;
+            border: 1px solid #14B8A6;
+            border-radius: 999px;
+            padding: 0.1rem 0.55rem;
+        }}
+        .badge-warn {{
+            font-size: 0.71rem;
+            font-weight: 700;
+            color: #FCD34D;
+            background-color: #2D220D;
+            border: 1px solid {ACCENT_AMBER};
+            border-radius: 999px;
+            padding: 0.1rem 0.55rem;
+        }}
+        .badge-block {{
+            font-size: 0.71rem;
+            font-weight: 700;
+            color: #FDA4AF;
+            background-color: #2D0F18;
+            border: 1px solid {ACCENT_NEG};
+            border-radius: 999px;
+            padding: 0.1rem 0.55rem;
+        }}
+        .qa-q {{
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: {TEXT_PRIMARY};
+            margin-bottom: 0.32rem;
+            line-height: 1.38;
+        }}
+        .qa-a {{
+            font-size: 0.9rem;
+            color: #E2E8F0;
+            background-color: #0F172A;
+            border: 1px solid #1E293B;
+            border-radius: 6px;
+            padding: 0.5rem 0.72rem;
+            line-height: 1.45;
+            white-space: normal;
+            word-wrap: break-word;
+            margin-bottom: 0.35rem;
+        }}
+        .qa-meta {{
+            font-size: 0.76rem;
+            color: {TEXT_MUTED};
+            line-height: 1.35;
         }}
         div[data-testid="stDataFrame"] {{
             border: 1px solid {BORDER_SUBTLE};

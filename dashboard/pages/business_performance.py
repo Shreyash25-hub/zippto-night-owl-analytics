@@ -32,6 +32,16 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         f"Aggregate-only view · {fs.scope_label} · All displayed cells satisfy k ≥ 20 minimum group size",
     )
 
+    st.markdown(
+        """
+        <div class="exec-takeaway">
+            <b>Key Takeaway (Post-Launch Baseline):</b>
+            Night orders represent <b>16.89%</b> of post-launch volume (29,343 of 173,726) with higher on-time delivery (<b>80.31%</b> vs 66.58% day, aided by a 15-min vs 10-min promised SLA), but carry a <b>lower AOV</b> (₹475.08 vs ₹575.30) and a <b>higher refund rate</b> (<b>2.72%</b> vs 1.81%).
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     agg, _ = filter_aggregate_orders(data, fs)
     if agg.empty:
         st.warning("No aggregated data matches the selected filters.")

@@ -33,6 +33,17 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         f"Aggregate-only public view · {fs.scope_label} · Cities: {len(fs.cities)} · Period: {', '.join(fs.periods).title()} · Experiments: {', '.join(fs.experiment_groups)}",
     )
 
+    st.markdown(
+        """
+        <div class="exec-takeaway">
+            <b>Executive Takeaway (Validated Post-Launch Baseline, Wks 9–16):</b>
+            Night Owl has strong customer retention (<b>85.72% night repeat rate</b>), yet overall night full contribution margin is <b>−₹24.36 / order</b> compared with <b>+₹94.88 / order</b> during the day.
+            Night orders are <b>variable-positive (+₹45.87 / order)</b> before fixed dark-store overhead (₹70.23 / order); losses vary sharply by city density (<b>Bengaluru −₹4.69 / order</b> near break-even vs <b>Hyderabad −₹54.67 / order</b>), pointing to targeted restructuring rather than blanket shutdown.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     agg, grain_note = filter_aggregate_orders(data, fs)
     if agg.empty:
         st.warning("No aggregated data matches the selected filters. Adjust sidebar selections.")

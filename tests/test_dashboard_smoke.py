@@ -130,6 +130,8 @@ def test_all_pages_render_via_apptest() -> None:
         "5. Customer Analysis",
         "6. Data Quality",
         "7. Answer Table",
+        "8. Demand Forecast",
+        "9. Ask the Data",
     ]
     for page in pages:
         at = AppTest.from_file(app_path, default_timeout=30)

@@ -24,6 +24,16 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         "Aggregate audit metrics computed locally on immutable raw orders.csv — no row-level records exposed publicly",
     )
 
+    st.markdown(
+        """
+        <div class="exec-takeaway">
+            <b>Audit Takeaway:</b>
+            From <b>340,249</b> raw rows, cleaning removed <b>3,702</b> duplicate IDs (0 semantic conflicts), converted <b>102,224</b> UTC (<code>'Z'</code>) timestamps to IST, standardised <b>102,359</b> raw city spellings (13 variants → 4 cities), excluded <b>917</b> raw test rows, separated <b>8,661</b> cancelled orders, and linked <b>10,005 / 10,005</b> negative refund rows (+6.00 h lag) — leaving <b>316,981</b> clean delivered orders (173,726 post-launch).
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     m = data["phase2_metrics"]
     dq = data["dq_summary"]
     city_audit = data["city_audit"]

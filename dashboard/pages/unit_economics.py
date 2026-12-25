@@ -42,6 +42,17 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         "Aggregate-only view · Exact totals served from unsuppressed coarse summaries (k ≥ 21 refunds); suppressed cells never summed",
     )
 
+    st.markdown(
+        """
+        <div class="exec-takeaway">
+            <b>Profitability Takeaway (Post-Launch Baseline):</b>
+            Night orders are <b>variable-contribution positive (+₹45.87 / order)</b> before fixed dark-store overhead (+₹44.85 to +₹47.12 across all 4 cities), even at ₹58 rider payouts.
+            Full night margin turns negative (<b>−₹24.36 / order</b>; −₹7.15 L total) because <b>₹20.61 L</b> in fixed store-night costs (896 store-nights × ₹2,300) is spread thinly in low-density cities (Hyderabad: 22.6 orders/store-night; Gurugram: 23.4).
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     exact_df, exact_mode = filter_exact_summary(data, fs)
     ue = exact_df.loc[exact_df["ue_orders"] > 0] if not exact_df.empty else pd.DataFrame()
     if ue.empty:
@@ -277,15 +288,6 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             st.download_button("Download Store-Level Summary (CSV)", st_disp.to_csv(index=False).encode("utf-8"), "store_level_night_summary.csv", "text/csv")
         else:
             st.info("Select night period & post-launch weeks to view night-enabled store aggregates.")
-
-    st.markdown(
-        """
-        <div class="insight-box">
-            <b>Profitability Diagnosis:</b> Night orders are <b>variable-contribution positive</b> (+₹45.87/order overall, +₹44.85 to +₹47.12 across every city) even with ₹58 rider payouts. The net loss comes from <b>fixed night-store overhead (₹70.23/order)</b> spread thinly in Hyderabad (22.6 orders/store-night) and Gurugram (23.4 orders/store-night).
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
     dl1, dl2, dl3 = st.columns(3)
     with dl1:
