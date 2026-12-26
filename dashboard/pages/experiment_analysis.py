@@ -110,32 +110,34 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
 
     with c_r:
         nb = exp_br.loc[exp_br["scope"] == "Night (Variable Bridge)"].copy()
-        colors = [ACCENT_NEG if v < 0 else ACCENT_TEAL for v in nb["diff_inr_per_assigned_user"]]
-        short_map = {
-            "Delivery fee revenue": "Delivery<br>Fee",
-            "Goods contribution (22%)": "Goods<br>Contrib.",
-            "Rider cost": "Rider<br>Cost",
-            "Packaging cost": "Pack.<br>Cost",
-            "Refund impact (22%)": "Refund<br>Impact",
-            "Net night var. CM": "Net Var.<br>CM",
+        label_map = {
+            "1. Direct Fee Subsidy": "1. Fee Subsidy<br>(baseline orders)",
+            "2. Incremental Demand": "2. Extra Orders<br>(new demand)",
+            "3. Basket / Discount /": "3. Basket / Disc. /<br>Refund Mix",
+            "Net Night Δ Var. CM": "Net Change<br>(Free − Control)",
         }
-        x_br = [
-            short_map.get(s.strip(), s.replace("\n", "<br>").replace(" ", "<br>", 1))
+        y_br = [
+            label_map.get(s.split("\n")[0].strip(), s.split("\n")[0].strip())
             for s in nb["component"]
-        ]
+        ][::-1]
+        v_br = nb["diff_inr_per_assigned_user"].tolist()[::-1]
+        colors = [ACCENT_NEG if v < 0 else ACCENT_TEAL for v in v_br]
         fig_br = go.Figure(
             go.Bar(
-                x=x_br,
-                y=nb["diff_inr_per_assigned_user"],
+                y=y_br,
+                x=v_br,
+                orientation="h",
                 marker_color=colors,
-                text=[f"₹{v:+.2f}" for v in nb["diff_inr_per_assigned_user"]],
+                text=[f"₹{v:+.2f}" for v in v_br],
                 textposition="outside",
                 cliponaxis=False,
             )
         )
-        fig_br.add_hline(y=0, line_color="#64748B", line_width=1)
-        fig_br.update_xaxes(tickangle=0, automargin=True)
-        fig_br.update_yaxes(title="₹ / Customer (Free − Control)", automargin=True)
+        fig_br.add_vline(x=0, line_color="#64748B", line_width=1)
+        xmin = min(v_br) * 1.28
+        xmax = max(max(v_br) * 1.45, 6.0)
+        fig_br.update_xaxes(title="₹ / Customer (Free − Control)", range=[xmin, xmax], automargin=True)
+        fig_br.update_yaxes(automargin=True)
         st.plotly_chart(style_fig(fig_br, height=370, title="Where Did the Money Go? (per Customer)"), width="stretch")
 
     c3, c4 = st.columns(2)

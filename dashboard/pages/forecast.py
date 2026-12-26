@@ -21,8 +21,8 @@ from dashboard.components.theme import (
 
 def render(data: dict[str, Any], fs: FilterState) -> None:
     render_header(
-        "Night Demand Forecast — 4 Weeks After Dataset Cutoff",
-        "Forecast origin: 22 Nov 2026 (end of order history) · Horizon: 23 Nov – 20 Dec 2026 (Weeks 17–20)",
+        "Night Demand Forecast — Retrospective 4-Week Estimate",
+        "Origin: 22 Nov 2026 (dataset cutoff) · Retrospective horizon: 23 Nov – 20 Dec 2026 (Weeks 17–20), not a current future prediction",
     )
 
     fc = data["forecast_df"].copy()

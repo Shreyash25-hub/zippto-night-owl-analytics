@@ -65,7 +65,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             "Raw orders.csv",
             "After Dedup (−3,702)",
             "After Test Excl. (−900)",
-            "Sep. Refunds (−10,005)",
+            "Matched Refunds (−10,005)*",
             "Delivered 16 Wks (−8,661)",
             "Since Launch (Wks 9–16)",
         ]
@@ -86,6 +86,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             )
         )
         st.plotly_chart(style_fig(fig_fun, height=360, title="How Rows Were Filtered During Cleaning"), width="stretch")
+        st.caption("*Refunds were **not deleted** — the 10,005 refund rows were moved into their own table and 100% matched back to original delivered orders for Net GMV and contribution calculations. The 8,661 cancelled orders are excluded from delivered-order metrics.")
 
     with col_r:
         ca_changed = city_audit.loc[city_audit["was_changed"]].sort_values("raw_row_count", ascending=True)

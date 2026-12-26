@@ -294,14 +294,19 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                 columns={
                     "store_id": "Store",
                     "city_clean": "City",
-                    "night_orders": "Night Orders",
-                    "store_nights": "Store-Nights",
-                    "orders_per_store_night": "Orders / Store-Night",
-                    "fixed_cost_inr": "Fixed Store Cost (₹)",
-                    "full_cm_status": "Contribution Visibility",
-                    "full_cm_inr": "Final Contribution (₹)",
-                    "full_cm_per_order_inr": "Contribution / Order (₹)",
+                    "night_orders": "Orders",
+                    "store_nights": "Nights",
+                    "orders_per_store_night": "Ord / Night",
+                    "fixed_cost_inr": "Fixed Cost (₹)",
+                    "full_cm_status": "Visibility",
+                    "full_cm_inr": "Final Contrib. (₹)",
+                    "full_cm_per_order_inr": "Contrib. / Ord (₹)",
                 }
+            )
+            st.caption(
+                "Why some cells say **Hidden (too few refunds)**: Under the dashboard's privacy rule, store-level rows with 1–19 refunds "
+                "hide refund and dependent contribution values so small groups are not exposed. "
+                "Those rows are **never treated as zero**; use the city-level summary above for exact unsuppressed totals."
             )
             st.dataframe(st_disp, width="stretch", hide_index=True)
             st.download_button("Download Store-Level Night Results (CSV)", st_disp.to_csv(index=False).encode("utf-8"), "store_level_night_summary.csv", "text/csv")
