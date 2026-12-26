@@ -3,8 +3,9 @@
 **Project Path:** `D:\Zippto-Night-Owl`  
 **Repository:** `https://github.com/Shreyash25-hub/zippto-night-owl-analytics`  
 **Live Dashboard:** `https://zippto-night-owl-shreyash.streamlit.app`  
-**Audit Date:** 26 December 2026  
-**Baseline Commit:** `99abb14` (`Final dashboard polish and submission readiness fixes`)
+**Audit Date:** 27 December 2026 *(post-commit re-audit)*  
+**Latest Commit:** `1996dbba24f6a731dd1dbbaa7452660a6e60c3d3` (`1996dbb` — `Security hardening and final audit`)  
+**Previous Baseline Commit:** `99abb14` (`Final dashboard polish and submission readiness fixes`)
 
 ---
 
@@ -15,10 +16,11 @@ A full security, privacy, dependency, AI-integrity, and deployment-readiness aud
 - **Critical / High findings:** `0`
 - **Medium findings:** `2` — **both FIXED** (disabled CORS/XSRF in `.streamlit/config.toml`; outdated lower bound `streamlit>=1.38.0` in `requirements.txt`).
 - **Low findings:** `1` — **FIXED** (`.gitignore` tightened to cover `.env.*`, `*.log`, `*.tmp`, `*.bak`, `*.db`, `*.duckdb`, `*.sqlite`, `*.sqlite3`).
-- **Informational / Dependency Notes:**
-  - `gitleaks 8.30.1` scanned all `5` commits (`685.61 KB`) → **`no leaks found`**.
-  - **Global Python `3.14.6` env (`pip-audit 2.10.1`):** reported `85` advisory rows across `6` stale/global packages (`certifi`, `gitpython`, `pillow`, `pip`, `tornado`, `urllib3`).
-  - **Isolated fresh venv (`requirements.txt`, Python `3.14.6` — only version installed locally):** reported only **`1` advisory in `1` transitive package** (`pillow 13.0.0`, `CVE-2026-137940`, no upstream fix released yet). The other `84` rows came from stale global-environment versions (`gitpython` and `tornado` are not even installed by a fresh `requirements.txt` install). No packages were auto-upgraded.
+- **Informational / Dependency Notes (Post-Commit Re-Audit on `1996dbb`):**
+  - `gitleaks 8.30.1` scanned all **`6` commits** (`701.34 KB`) AND working-tree source/public/report directories (`153.78 MB`) → **`no leaks found`**.
+  - **Global Python `3.14.6` env (`pip-audit 2.10.1`, pre-commit):** reported `85` advisory rows across `6` stale/global packages (`certifi`, `gitpython`, `pillow`, `pip`, `tornado`, `urllib3`).
+  - **Isolated fresh venv (`requirements.txt`, Python `3.14.6` — only version installed locally; re-run post-commit):** reported only **`1` advisory in `1` transitive package** (`pillow 13.0.0`, `CVE-2026-137940`, no upstream fix released yet). The other `84` rows came from stale global-environment versions (`gitpython` and `tornado` are not even installed by a fresh `requirements.txt` install). No packages were auto-upgraded.
+  - **Live Streamlit Cloud deployment:** **NOT VERIFIED** by this local audit — verify `https://zippto-night-owl-shreyash.streamlit.app` manually in an incognito browser.
 
 > This audit does **not** claim zero vulnerabilities or absolute security.
 
@@ -33,7 +35,7 @@ A full security, privacy, dependency, AI-integrity, and deployment-readiness aud
 | **Low** | `.gitignore` did not explicitly cover `.env.*`, `*.log`, `*.tmp`, `*.bak`, or generic `*.db`/`*.duckdb`/`*.sqlite`/`*.sqlite3` files. | `.gitignore` | **FIXED** — added all patterns; zero sensitive files tracked in Git. |
 | **Low / Upstream** | Isolated `pip-audit` on fresh `requirements.txt` install flagged `pillow 13.0.0` (`CVE-2026-137940`, no upstream fix released yet). Transitive via `matplotlib`/`streamlit`; the public dashboard serves Plotly charts and does not process user-uploaded images. | `requirements.txt` (transitive) | **ACCEPTED / MONITOR** (no fix available; see Section H). |
 | **Informational** | Global Python 3.14 environment contained 84 stale transitive advisories (`certifi`, `gitpython`, `pip`, `tornado`, `urllib3`, older `pillow`). Fresh venv install resolved all 5 others cleanly. | Local global Python env only | **DISTINGUISHED** — not reproducible in fresh cloud deploy. |
-| **Informational** | `gitleaks 8.30.1` full Git history scan across all 5 commits. | Entire Git history | **PASS** — `no leaks found`. |
+| **Informational** | `gitleaks 8.30.1` full Git history scan across all `6` commits (`701.34 KB`) and working tree (`153.78 MB`). | Entire Git history & project dirs | **PASS** — `no leaks found`. |
 | **Informational** | `unsafe_allow_html=True` used in `dashboard/` (17 calls) for styled CSS banners/cards/tables. | `dashboard/` | **PASS** — all dynamic data interpolated into HTML cards on `answer_table.py` is passed through `html.escape()`; other calls render static text or formatted numeric constants only. |
 | **Informational** | Internal Python helpers (`src/build_model.py`, `src/metrics.py`, `src/bonus_analyses.py`) use `duckdb.connect()`. | `src/` (local pipeline only) | **PASS** — `dashboard/` has **zero** DuckDB imports or connections; `src/bonus_analyses.py` enforces `read_only=True` and blocks DDL/DML/I/O. |
 
@@ -45,14 +47,17 @@ A full security, privacy, dependency, AI-integrity, and deployment-readiness aud
 - **Scope:** `115` working-tree text files (excluding `.git`, `__pycache__`, `.pytest_cache`, and >20 MB raw CSVs).
 - **Hidden files discovered:** `.gitignore`, `.streamlit\config.toml` (no `.env` or `.streamlit/secrets.toml` present).
 - **Findings:** **`0`** — **PASS**.
-- **Dedicated scanner (`gitleaks 8.30.1`):** **`PASS`** — `gitleaks git --redact --verbose --no-banner` scanned all **`5` commits** (`685.61 KB`) in `748ms` → **`no leaks found`**.
+- **Dedicated scanner (`gitleaks 8.30.1`, post-commit):** **`PASS`**
+  - `gitleaks git --redact --verbose --no-banner` scanned all **`6` commits** (`701.34 KB`) in `809ms` → **`no leaks found`**.
+  - `gitleaks dir --redact --no-banner` scanned `dashboard`, `data/public`, `reports`, `sql`, `src`, and `tests` (`153.78 MB`) in `3.3s` → **`no leaks found`**.
 
 ---
 
 ## D. Git History Scan Results
 
-- **Commits scanned:** All **`5`** commits in `git rev-list --all`.
-- **Tracked files audited (`git ls-files`):** `126` tracked files; **`0`** prohibited raw CSVs, `data/processed/`, `data/raw/`, `.duckdb`, `.env`, `secrets.toml`, or private audit exports tracked.
+- **Commits scanned:** All **`6`** commits in `git rev-list --all` (`366ddf8` through `1996dbb`).
+- **Tracked files audited (`git ls-files`):** **`127`** tracked files; **`0`** prohibited raw CSVs, `data/processed/`, `data/raw/`, `.duckdb`, `.env`, `secrets.toml`, or private audit exports tracked.
+- **Branch sync:** `main` (`HEAD`) and `origin/main` both point to `1996dbba24f6a731dd1dbbaa7452660a6e60c3d3`.
 - **Findings:** **`0`** — **PASS**.
 
 ---
@@ -169,9 +174,10 @@ All reported expectations match actual outputs exactly:
 | Conversion diff / p-value | `+0.35 pp` (`0.003531`) / `0.377` | **PASS** |
 | Night var. CM diff / assigned user | `−₹12.73` (`−12.7341`) | **PASS** |
 
-- `python -m src.validate_data`: **23 / 23 CHECKS PASSED** (`22 / 22` SQL ↔ Pandas `MATCH`, `diff = ₹0.000000`, raw SHA-256 unchanged).
-- `python -m pytest tests/ -q`: **67 / 67 PASSED** (`18.72s`, 1 harmless external `anyio` warning).
-- `python tests/test_dashboard_smoke.py`: **6 / 6 FilterState + 9 / 9 pages PASSED**.
+- `python -m src.validate_data` *(post-commit, isolated venv)*: **23 / 23 CHECKS PASSED** (`22 / 22` SQL ↔ Pandas `MATCH`, `diff = ₹0.000000`, raw SHA-256 unchanged).
+- `python -m pytest tests/ -q` *(post-commit, isolated venv)*: **67 / 67 PASSED** (`24.28s`, 0 warnings).
+- `python tests/test_dashboard_smoke.py` *(post-commit, isolated venv)*: **6 / 6 FilterState + 9 / 9 pages PASSED**.
+- `python -m pip check` *(post-commit, isolated venv)*: **`No broken requirements found.`**
 
 ---
 
@@ -186,24 +192,25 @@ All reported expectations match actual outputs exactly:
 
 ---
 
-## L. Files Modified (Backups Stored Outside Repo)
+## L. Pre-Commit Security Changes (Committed in `1996dbb`)
 
 1. `.streamlit/config.toml` — removed `enableCORS = false` and `enableXsrfProtection = false`.
 2. `requirements.txt` — updated `streamlit>=1.38.0` → `streamlit>=1.54.0,<2.0`.
 3. `.gitignore` — added `.env.*`, `*.log`, `*.tmp`, `*.bak`, `*.db`, `*.duckdb`, `*.sqlite`, `*.sqlite3`.
 4. `tests/test_bonus_features.py` — added 10 adversarial prompt-injection/SQL/private-data tests.
-5. `reports/SECURITY_AUDIT_REPORT.md` — this audit report (new file).
+5. `reports/SECURITY_AUDIT_REPORT.md` — this audit report (updated post-commit on 27 Dec 2026).
 
 ---
 
 ## M. Remaining Risks & Limitations
 
-- Isolated fresh-venv `pip-audit` on `requirements.txt` reported only `1` open upstream advisory (`pillow 13.0.0`, `CVE-2026-137940`, no fix released yet). Note Python `3.11`/`3.12` were not available locally, so the isolated audit ran on Python `3.14.6`.
-- Live Streamlit Cloud deployment with the newly hardened `.streamlit/config.toml` and `requirements.txt` is **not yet deployed** (waiting for your approval to commit and push).
-- Analytical caveats unchanged: 8-week user-level experiment cannot measure long-term LTV or equilibrium effects; forecast is retrospective (`23 Nov – 20 Dec 2026`).
+- **Open upstream advisory:** Isolated fresh-venv `pip-audit` on `requirements.txt` reported `1` open upstream advisory (`pillow 13.0.0`, `CVE-2026-137940`, no fix released yet). Monitor Pillow releases and test upgrades when a fix ships.
+- **Python runtime coverage:** Local testing was executed on **Python `3.14.6` only** (Python `3.11`/`3.12` were not installed locally and were **not** tested).
+- **Live deployment verification:** The security hardening commit (`1996dbb`) is pushed to `origin/main`, but the **live Streamlit Community Cloud deployment (`https://zippto-night-owl-shreyash.streamlit.app`) was NOT verified by this audit**.
+- **Analytical caveats unchanged:** 8-week user-level experiment cannot measure long-term LTV or equilibrium effects; forecast is retrospective (`23 Nov – 20 Dec 2026`).
 
 ---
 
 ## N. Final Recommendation
 
-**Ready for approval to commit and push** these 5 reviewed files (`.streamlit/config.toml`, `requirements.txt`, `.gitignore`, `tests/test_bonus_features.py`, `reports/SECURITY_AUDIT_REPORT.md`) to `origin/main` so Streamlit Community Cloud redeploys with secure defaults.
+Security hardening changes are **already committed and pushed** at `1996dbb` (`origin/main` synchronized). Perform a quick manual incognito check of `https://zippto-night-owl-shreyash.streamlit.app` to confirm Streamlit Community Cloud is serving the latest commit cleanly before final submission. No further code changes are needed.
