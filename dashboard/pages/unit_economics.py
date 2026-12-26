@@ -187,7 +187,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             fig_hr.update_xaxes(dtick=1, range=[-0.6, 23.6], title="Hour of Day (IST)")
             fig_hr.update_yaxes(title="Contribution / Order (₹)")
             n_nd = int((hourly["status"] == "Not disclosed").sum())
-            st.plotly_chart(style_fig(fig_hr, height=340, title="Contribution / Order by Hour"), width="stretch")
+            st.plotly_chart(style_fig(fig_hr, height=360, title="Contribution / Order by Hour"), width="stretch")
             if n_nd > 0:
                 st.caption(f"{n_nd} hour(s) are hidden here because there are not enough orders or refunds in those hours to show them safely.")
         else:
@@ -222,7 +222,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         )
         fig_hb.add_hline(y=0, line_color="#64748B", line_width=1)
         fig_hb.update_yaxes(title="Contribution / Order (₹)")
-        st.plotly_chart(style_fig(fig_hb, height=340, title="Contribution / Order by Time Band (Weeks 9–16)"), width="stretch")
+        st.plotly_chart(style_fig(fig_hb, height=360, title="Contribution / Order by Time Band (Weeks 9–16)"), width="stretch")
 
     # Row 3: City Night Bridge + Fixed-Cost Sensitivity
     c3, c4 = st.columns(2)
@@ -244,7 +244,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             fig_cn.add_trace(go.Scatter(x=city_n["city_clean"], y=city_n["full_cm_per_order"], name="Final Contribution / Order", mode="markers+text", text=[f"₹{v:.2f}" for v in city_n["full_cm_per_order"]], textposition="bottom center", marker=dict(size=10, color="#F59E0B")))
             fig_cn.update_layout(barmode="relative", yaxis_title="Contribution / Order (₹)")
             fig_cn.add_hline(y=0, line_color="#64748B", line_width=1)
-            st.plotly_chart(style_fig(fig_cn, height=340, title="How Store Costs Affect Night Contribution by City"), width="stretch")
+            st.plotly_chart(style_fig(fig_cn, height=360, title="How Store Costs Affect Night Contribution by City"), width="stretch")
         else:
             st.info("Select the Night period to compare store costs across cities.")
 
@@ -255,7 +255,12 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         fig_s.add_trace(go.Bar(x=[f"0{int(h)}:00" for h in sens["order_hour_ist"]], y=sens["equal_hour_full_cm_per_order_inr"], name="Equal Split per Hour (₹515.2k / hr)", marker_color=ACCENT_NEG))
         fig_s.update_layout(barmode="group", yaxis_title="Contribution / Order (₹)", xaxis_title="Night Hour (IST)")
         fig_s.add_hline(y=0, line_color="#64748B", line_width=1)
-        st.plotly_chart(style_fig(fig_s, height=340, title="What If Store Costs Were Split Equally Across Night Hours?"), width="stretch")
+        st.plotly_chart(style_fig(fig_s, height=360, title="What If Store Costs Were Split Equally Across Night Hours?"), width="stretch")
+        st.caption(
+            "Comparison of two ways to split the ₹20.61 L fixed night store cost (896 store-nights × ₹2,300): "
+            "blue bars divide cost across orders (same ₹70.23/order for every hour); "
+            "red bars divide cost equally across the 4 open hours (₹5.15 L per hour), which penalises quieter hours like 03:00–04:00."
+        )
 
     # Store-level weekly aggregate view (NEVER sums suppressed weekly refund/CM cells!)
     with st.expander("Night Performance by Store (Weekly Totals — Some Contribution Cells Hidden)"):

@@ -254,27 +254,46 @@ def render_kpi_card(
 
 def style_fig(fig: go.Figure, height: int = 380, title: str = "") -> go.Figure:
     """Apply consistent dark-navy Plotly styling to any figure."""
+    has_legend = bool(getattr(fig.layout, "showlegend", True)) and len(fig.data) > 1
+    top_margin = 84 if (title and has_legend) else (58 if title else 32)
     layout_kwargs = dict(
         height=height,
         paper_bgcolor=BG_CARD,
         plot_bgcolor=BG_CARD,
         font=dict(color=TEXT_PRIMARY, family="sans-serif", size=12),
-        margin=dict(l=46, r=24, t=52 if title else 28, b=44),
+        margin=dict(l=54, r=24, t=top_margin, b=54),
         legend=dict(
             orientation="h",
             yanchor="bottom",
             y=1.02,
-            xanchor="right",
-            x=1.0,
+            xanchor="left",
+            x=0.0,
             bgcolor="rgba(0,0,0,0)",
             font=dict(size=11, color=TEXT_MUTED),
         ),
-        xaxis=dict(gridcolor=BORDER_SUBTLE, zerolinecolor=BORDER_SUBTLE, tickfont=dict(color=TEXT_MUTED)),
-        yaxis=dict(gridcolor=BORDER_SUBTLE, zerolinecolor=BORDER_SUBTLE, tickfont=dict(color=TEXT_MUTED)),
+        xaxis=dict(
+            gridcolor=BORDER_SUBTLE,
+            zerolinecolor=BORDER_SUBTLE,
+            tickfont=dict(color=TEXT_MUTED),
+            automargin=True,
+        ),
+        yaxis=dict(
+            gridcolor=BORDER_SUBTLE,
+            zerolinecolor=BORDER_SUBTLE,
+            tickfont=dict(color=TEXT_MUTED),
+            automargin=True,
+        ),
         hoverlabel=dict(bgcolor=BG_SURFACE, bordercolor=BORDER_SUBTLE, font_color=TEXT_PRIMARY),
     )
     if title:
-        layout_kwargs["title"] = dict(text=title, font=dict(size=14, color=TEXT_PRIMARY), x=0.02, y=0.96)
+        layout_kwargs["title"] = dict(
+            text=title,
+            font=dict(size=14, color=TEXT_PRIMARY),
+            x=0.02,
+            xanchor="left",
+            y=0.96,
+            yanchor="top",
+        )
     fig.update_layout(**layout_kwargs)
     return fig
 

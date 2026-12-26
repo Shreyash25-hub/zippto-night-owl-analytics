@@ -111,18 +111,32 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     with c_r:
         nb = exp_br.loc[exp_br["scope"] == "Night (Variable Bridge)"].copy()
         colors = [ACCENT_NEG if v < 0 else ACCENT_TEAL for v in nb["diff_inr_per_assigned_user"]]
+        short_map = {
+            "Delivery fee revenue": "Delivery<br>Fee",
+            "Goods contribution (22%)": "Goods<br>Contrib.",
+            "Rider cost": "Rider<br>Cost",
+            "Packaging cost": "Pack.<br>Cost",
+            "Refund impact (22%)": "Refund<br>Impact",
+            "Net night var. CM": "Net Var.<br>CM",
+        }
+        x_br = [
+            short_map.get(s.strip(), s.replace("\n", "<br>").replace(" ", "<br>", 1))
+            for s in nb["component"]
+        ]
         fig_br = go.Figure(
             go.Bar(
-                x=[s.replace("\n", "<br>") for s in nb["component"]],
+                x=x_br,
                 y=nb["diff_inr_per_assigned_user"],
                 marker_color=colors,
                 text=[f"₹{v:+.2f}" for v in nb["diff_inr_per_assigned_user"]],
                 textposition="outside",
+                cliponaxis=False,
             )
         )
         fig_br.add_hline(y=0, line_color="#64748B", line_width=1)
-        fig_br.update_yaxes(title="₹ per Customer (Free Delivery − Control)")
-        st.plotly_chart(style_fig(fig_br, height=360, title="Where Did the Money Go? (per Customer)"), width="stretch")
+        fig_br.update_xaxes(tickangle=0, automargin=True)
+        fig_br.update_yaxes(title="₹ / Customer (Free − Control)", automargin=True)
+        st.plotly_chart(style_fig(fig_br, height=370, title="Where Did the Money Go? (per Customer)"), width="stretch")
 
     c3, c4 = st.columns(2)
     with c3:
@@ -161,23 +175,35 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         "category", "metric", "treat_value", "ctrl_value", "diff_treat_minus_ctrl",
         "rel_lift_pct", "ci_95_lo", "ci_95_hi", "test_method", "p_value", "effect_size", "stat_sig_5pct",
     ]
-    exp_disp = exp_sum[disp_cols].rename(
+    exp_disp = exp_sum[disp_cols].copy()
+    # Format 95% CI compactly so the table fits cleanly on normal desktop screens
+    exp_disp["95% CI"] = exp_disp.apply(
+        lambda r: (
+            f"[{r['ci_95_lo']:.4f}, {r['ci_95_hi']:.4f}]"
+            if pd.notna(r["ci_95_lo"]) and pd.notna(r["ci_95_hi"])
+            else "—"
+        ),
+        axis=1,
+    )
+    exp_disp = exp_disp.rename(
         columns={
             "category": "Category",
             "metric": "Metric",
-            "treat_value": "Free Delivery Group",
-            "ctrl_value": "Control Group",
-            "diff_treat_minus_ctrl": "Difference Between Groups",
-            "rel_lift_pct": "Percentage Change",
-            "ci_95_lo": "95% Confidence Interval — Lower",
-            "ci_95_hi": "95% Confidence Interval — Upper",
-            "test_method": "Statistical Test",
+            "treat_value": "Free Del.",
+            "ctrl_value": "Control",
+            "diff_treat_minus_ctrl": "Diff (T − C)",
+            "rel_lift_pct": "% Change",
+            "test_method": "Test",
             "p_value": "P-value",
             "effect_size": "Effect Size",
-            "stat_sig_5pct": "Statistically Significant?",
+            "stat_sig_5pct": "Sig. (5%)?",
         }
     )
-    st.dataframe(exp_disp, width="stretch", hide_index=True)
+    show_cols = [
+        "Metric", "Free Del.", "Control", "Diff (T − C)", "% Change",
+        "95% CI", "P-value", "Sig. (5%)?", "Test", "Effect Size", "Category",
+    ]
+    st.dataframe(exp_disp[show_cols], width="stretch", hide_index=True)
 
     with st.expander("Were the Two Groups Balanced Before Launch?"):
         integ = nov["integrity"]

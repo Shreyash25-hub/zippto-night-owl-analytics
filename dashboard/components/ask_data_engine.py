@@ -247,13 +247,13 @@ def answer_question(question: str, data: dict[str, Any]) -> ChatAnswer:
         wk_fc["week_label"] = wk_fc["forecast_week"].apply(lambda w: f"Wk {int(w)}")
         return ChatAnswer(
             status="ok",
-            title="Four-Week Night Demand Forecast (Status-Quo Projection)",
+            title="Four-Week Post-Data Forecast (23 Nov – 20 Dec 2026)",
             answer_text=(
-                f"The 28-day forecast (**23 Nov – 20 Dec 2026 IST**, Weeks 17–20) projects **{float(fsum['total_28d_forecast_orders']):,.0f} night orders** "
+                f"Starting from the dataset cutoff (**22 Nov 2026**), the 28-day forecast (**23 Nov – 20 Dec 2026 IST**, Weeks 17–20) estimated **{float(fsum['total_28d_forecast_orders']):,.0f} night orders** "
                 f"(avg **{float(fsum['avg_daily_forecast_orders']):.1f}/day**; residual σ = {float(fsum['residual_sigma_orders_per_day']):.2f}/day). "
                 f"On the chronological 14-day holdout, the **7-day Seasonal Naive baseline** achieved lower MAE (**{float(naive['mae']):.2f}** vs {float(ols['mae']):.2f}) "
                 f"and MAPE (**{float(naive['mape_pct']):.2f}%** vs {float(ols['mape_pct']):.2f}%) than OLS DoW + Trend. "
-                "Treat this as a **status-quo projection, not a guarantee**."
+                "Because today is 26 Dec 2026, this horizon has already passed; the original forecast values are preserved unchanged as a **status-quo estimate**."
             ),
             metrics=[
                 ("28-Day Forecast", f"{float(fsum['total_28d_forecast_orders']):,.0f}"),

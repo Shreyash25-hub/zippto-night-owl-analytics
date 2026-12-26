@@ -21,8 +21,8 @@ from dashboard.components.theme import (
 
 def render(data: dict[str, Any], fs: FilterState) -> None:
     render_header(
-        "Night Demand Forecast — Next 4 Weeks",
-        "An estimate of night orders for the next four weeks, based on the last eight weeks of order history.",
+        "Night Demand Forecast — 4 Weeks After Dataset Cutoff",
+        "Forecast origin: 22 Nov 2026 (end of order history) · Horizon: 23 Nov – 20 Dec 2026 (Weeks 17–20)",
     )
 
     fc = data["forecast_df"].copy()
@@ -49,10 +49,10 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     st.markdown(
         f"""
         <div class="exec-takeaway">
-            <b>What the Next Four Weeks Could Look Like:</b>
-            If pricing and store count stay the same, the next 28 days (<b>Weeks 17–20</b>) could bring about
-            <b>{total_28d:,.0f} night orders</b> (around <b>{avg_daily:.1f} per day</b>, typical swing ±{sigma:.2f}/day).
-            Keep in mind this is an estimate, not a promise — actual orders will change if free delivery ends or stores close.
+            <b>4-Week Post-Data Estimate (23 Nov – 20 Dec 2026):</b>
+            This forecast starts from the final day of the dataset (<b>22 Nov 2026</b>) and projects the following 28 days (<b>Weeks 17–20</b>).
+            Since today is <b>26 Dec 2026</b>, that window has already passed, but the original forecast values are preserved here unchanged.
+            Assuming unchanged pricing and store count, the model estimated about <b>{total_28d:,.0f} night orders</b> (around <b>{avg_daily:.1f} per day</b>, typical swing ±{sigma:.2f}/day).
             On earlier data, the simple <b>last-week-repeats baseline</b> was closer on average error (<b>{float(best_naive['mae']):.2f}</b> vs {float(ols_row['mae']):.2f} orders/day; MAPE <b>{float(best_naive['mape_pct']):.2f}%</b> vs {float(ols_row['mape_pct']):.2f}%), so take the downward trend cautiously.
         </div>
         """,
@@ -145,9 +145,9 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     fig.add_vline(x="2026-11-22 12:00:00", line_dash="dot", line_color="#94A3B8", line_width=1.4)
     fig.add_annotation(
         x="2026-11-23",
-        y=1.02,
+        y=1.01,
         yref="paper",
-        text="Forecast Horizon →",
+        text="28-Day Horizon →",
         showarrow=False,
         font=dict(color="#CBD5E1", size=11),
         xanchor="left",
@@ -155,7 +155,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     fig.update_yaxes(title="Daily Night Orders")
     fig.update_xaxes(title="Date (IST)")
     st.plotly_chart(
-        style_fig(fig, height=400, title="Past Night Orders vs Next 4 Weeks (with 80% and 95% Ranges)"),
+        style_fig(fig, height=420, title="Order History (Wks 9–16) vs 4-Week Forecast (23 Nov – 20 Dec 2026)"),
         width="stretch",
     )
 

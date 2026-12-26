@@ -133,11 +133,13 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                     "Repeat Night (2+)": ACCENT_TEAL,
                 },
             )
-            fig_pie.update_traces(textinfo="percent+label")
-            st.plotly_chart(
-                style_fig(fig_pie, height=330, title="New vs Repeat Night Customers"),
-                width="stretch",
+            fig_pie.update_traces(textinfo="percent", textposition="inside", insidetextorientation="horizontal")
+            fig_pie.update_layout(
+                legend=dict(orientation="h", yanchor="top", y=-0.04, xanchor="center", x=0.5),
             )
+            pie_styled = style_fig(fig_pie, height=350, title="New vs Repeat Night Customers")
+            pie_styled.update_layout(margin=dict(l=20, r=20, t=58, b=52))
+            st.plotly_chart(pie_styled, width="stretch")
         else:
             st.info("No night orders in current filter selection.")
 
@@ -202,8 +204,12 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     )
     fig_rw.update_xaxes(dtick=1)
     st.plotly_chart(
-        style_fig(fig_rw, height=300, title="How Often Did Customers Order Twice in the Same Week?"),
+        style_fig(fig_rw, height=330, title="How Often Did Customers Order Twice in the Same Week?"),
         width="stretch",
+    )
+    st.caption(
+        "Denominator: unique customers who placed at least one delivered order in that period during that specific week "
+        "(so a customer ordering in both Night and Day appears in both denominators)."
     )
 
     # PRIMARY BONUS 1 PANEL — Consistent Full 42,000-Customer Population

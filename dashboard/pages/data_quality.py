@@ -151,6 +151,12 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             )
             st.dataframe(ca_disp, width="stretch", hide_index=True)
         with t2:
+            st.caption(
+                "Note on test rows and orphan customer IDs: The raw file had **917** QA test rows (`is_test = True`). "
+                "After removing duplicate `order_id` rows, **900** test rows remained — and all 900 used the synthetic placeholder "
+                "ID `C_TEST_QA`, which does not exist in the customer table. Removing those 900 test rows cleared every orphan "
+                "`customer_id` foreign key (`0` remain in clean non-test orders)."
+            )
             oc_disp = other_checks.rename(
                 columns={
                     "check": "Check",
