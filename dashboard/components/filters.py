@@ -239,10 +239,10 @@ def render_sidebar_filters(data: dict[str, Any]) -> FilterState:
     st.sidebar.markdown("### Filters")
 
     window_mode = st.sidebar.radio(
-        "Time Window Preset",
+        "Date Period",
         ["Since Launch (Wks 9–16)", "All 16 Weeks", "Custom Range"],
         index=0,
-        help="Default matches Q2–Q9 & Q12 assignment definitions (on/after 28 Sep 2026 IST).",
+        help="Most questions look at orders from launch day (28 Sep 2026 IST) onward.",
     )
     if window_mode == "Since Launch (Wks 9–16)":
         d_start, d_end = launch_date, max_date
@@ -287,7 +287,7 @@ def render_sidebar_filters(data: dict[str, Any]) -> FilterState:
 
     if len(exp_groups) == 1:
         st.sidebar.caption(
-            "Note: Single experiment arm selected. Shared dark-store fixed costs apply to the store, not individual arms."
+            "You picked one experiment group. Fixed night store costs belong to the whole store, not one group alone."
         )
 
     return FilterState(

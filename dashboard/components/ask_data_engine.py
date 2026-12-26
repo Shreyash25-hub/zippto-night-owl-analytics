@@ -113,74 +113,73 @@ def answer_question(question: str, data: dict[str, Any]) -> ChatAnswer:
     if not isinstance(question, str):
         return ChatAnswer(
             status="invalid_input",
-            title="Invalid Question",
-            answer_text="Please enter a plain-text business question about the Zippto Night Owl aggregate dataset.",
+            title="Could not read that question",
+            answer_text="Please type a short question about Zippto Night Owl.",
         )
 
     q = question.strip()
     if not q or len(q) < 3:
         return ChatAnswer(
             status="invalid_input",
-            title="Empty or Too-Short Question",
-            answer_text="Please type a clear question (for example: *'Which city has the highest night GMV?'* or *'Are night orders profitable?'*).",
+            title="Please enter a question",
+            answer_text="Try asking something like: *'Which city has the highest night GMV?'* or *'Are night orders profitable?'*",
         )
     if len(q) > 500:
         return ChatAnswer(
             status="invalid_input",
-            title="Question Too Long",
-            answer_text="Please shorten your question to under 500 characters so it can be matched safely.",
+            title="Question is too long",
+            answer_text="Please keep your question under 500 characters.",
         )
 
     # 1. Security guard — SQL injection / DDL / DML
     if SQL_INJECTION_RE.search(q):
         return ChatAnswer(
             status="refused_security",
-            title="Query Blocked (Security Guard)",
+            title="Not allowed",
             answer_text=(
-                "SQL mutation, injection, or arbitrary SQL statements are not allowed. "
-                "Ask the Data uses a deterministic read-only intent router over approved aggregate tables in `data/public/`."
+                "You cannot run SQL commands here. Ask a regular question about Night Owl orders, sales, delivery, or contribution margin instead."
             ),
-            explanation="Matched blocked SQL keyword or syntax pattern; no query was executed.",
-            source_reference="Security policy — deterministic router (no SQL execution)",
+            explanation="Blocked SQL command pattern; nothing was run.",
+            source_reference="No query executed",
         )
 
     # 2. Privacy guard — private datasets / raw files
     if PRIVATE_FILE_RE.search(q):
         return ChatAnswer(
             status="refused_privacy",
-            title="Private Dataset Access Refused",
+            title="Raw files are kept private",
             answer_text=(
-                "Raw competition CSVs, `data/processed/`, DuckDB databases, and private audit exports are **not** accessible "
-                "in this public application. Only privacy-protected aggregate datasets from `data/public/` are available."
+                "The original raw data files and internal audit files are not available in this dashboard. "
+                "You can only ask about overall summary results here."
             ),
-            explanation="Matched private file or internal table reference.",
-            source_reference="Privacy policy — aggregate-only `data/public/` layer",
+            explanation="Matched a private file or internal table name.",
+            source_reference="Summary tables only",
         )
 
     # 3. Privacy guard — individual customer / order / rider records
     if INDIVIDUAL_RECORD_RE.search(q):
         return ChatAnswer(
             status="refused_privacy",
-            title="Individual Records Not Available",
+            title="Individual details are kept private",
             answer_text=(
-                "I cannot provide individual customer, order, or rider records, identifiers, or exact row-level timestamps. "
-                "All answers are computed strictly from privacy-protected aggregate data (`k ≥ 20`)."
+                "I cannot show individual customer, order, or rider details, IDs, or exact timestamps. "
+                "This page only answers questions about overall business totals and averages."
             ),
-            explanation="Blocked request for record-level data or personal identifiers.",
-            source_reference="Privacy policy — k ≥ 20 minimum group size",
+            explanation="Blocked a request for individual records or personal details.",
+            source_reference="Summary tables only",
         )
 
     # 4. Suppression guard — requests to recover suppressed low-count cells
     if SUPPRESSED_LOW_COUNT_RE.search(q):
         return ChatAnswer(
             status="suppressed",
-            title="Not Disclosed — k < 20 Suppression Active",
+            title="Hidden because of small order counts",
             answer_text=(
-                "Low-count refund cells (`0 < refund_count < 20`) and dependent financial columns are intentionally "
-                "suppressed (`NA` / *Not disclosed*) in the public aggregate layer and cannot be recovered, unmasked, or treated as zero."
+                "Some low-count refund figures (fewer than 20 refunds) and related contribution cells are hidden on purpose "
+                "so small groups are not exposed. They are never treated as zero."
             ),
-            explanation="Enforces strict k ≥ 20 disclosure protection across all public cubes and Ask the Data responses.",
-            source_reference="Public suppression policy (`data/public/public_suppression_summary.json`)",
+            explanation="Low-count refund cells are hidden across the whole dashboard.",
+            source_reference="public_suppression_summary.json",
         )
 
     # 5. Invalid city / out-of-range week validation
@@ -193,7 +192,7 @@ def answer_question(question: str, data: dict[str, Any]) -> ChatAnswer:
                 f"**{bad_city.group(0).title()}** is not in the Zippto Night Owl dataset. "
                 f"Valid cities are: **{', '.join(VALID_CITIES)}**."
             ),
-            explanation="Validated city entity against the 4 canonical cities in `data/public/`.",
+            explanation="Checked the city name against the 4 cities in the dataset.",
             source_reference="agg_summary_window_city_period_exp.parquet",
         )
 
@@ -208,7 +207,7 @@ def answer_question(question: str, data: dict[str, Any]) -> ChatAnswer:
                     f"**Week {wk_num}** is outside the available range. Historical data covers **Weeks 1–16** "
                     "(post-launch: **Weeks 9–16**) and the forecast horizon covers **Weeks 17–20**."
                 ),
-                explanation="Validated week number against `public_dim_date.parquet` (1–16) and `public_night_demand_forecast.csv` (17–20).",
+                explanation="Checked the week number against Weeks 1–16 (history) and Weeks 17–20 (forecast).",
                 source_reference="public_dim_date.parquet, public_night_demand_forecast.csv",
             )
 
@@ -221,14 +220,13 @@ def answer_question(question: str, data: dict[str, Any]) -> ChatAnswer:
     if "store" in ql and ("refund" in ql or "profit" in ql or "margin" in ql) and "week" in ql:
         return ChatAnswer(
             status="suppressed",
-            title="Not Disclosed — Store-Week Suppression",
+            title="Hidden because of small refund counts",
             answer_text=(
-                "Weekly store-level refund counts and dependent contribution margins are **suppressed (`NA`)** wherever "
-                "`0 < refund_count < 20` (248 of 352 store-week rows in `agg_store_weekly.parquet`). "
-                "Suppressed values are never treated as zero or summed into totals."
+                "Weekly store-level refund counts and contribution figures are hidden wherever there are fewer than 20 refunds "
+                "(248 of 352 store-week rows). Hidden values are never treated as zero or added into totals."
             ),
-            explanation="Prevents low-count disclosure at store-by-week granularity. Use city-level post-launch totals for exact CM.",
-            source_reference="agg_store_weekly.parquet (k ≥ 20 suppression)",
+            explanation="Check the city-level summary for exact totals instead.",
+            source_reference="agg_store_weekly.parquet",
         )
 
     # INTENT 1: Forecast (28-day / four-week night demand)
@@ -441,7 +439,7 @@ def answer_question(question: str, data: dict[str, Any]) -> ChatAnswer:
         by_city["full_cm_per_order"] = (by_city["var_cm"] - by_city["fixed"]) / by_city["orders"]
         return ChatAnswer(
             status="ok",
-            title=f"Night Order Profitability ({city_filter or 'All 4 Cities'})",
+            title=f"Night Order Economics ({city_filter or 'All 4 Cities'})",
             answer_text=(
                 f"**No on a full-cost basis, yes before fixed store costs.** For **{scope}**, night orders generate "
                 f"**{_fmt_inr_exact(n_var / n_ord)}/order** variable contribution ({_fmt_inr_compact(n_var)}), "
@@ -589,7 +587,7 @@ def answer_question(question: str, data: dict[str, Any]) -> ChatAnswer:
         dr = rp.loc[rp["period"] == "day"].iloc[0]
         return ChatAnswer(
             status="ok",
-            title="Refund Rate by Period (Post-Launch, Q09 Validated)",
+            title="Refund Rate by Period (Weeks 9–16, Q09)",
             answer_text=(
                 f"Post-launch night refund rate (**refunded GMV % of gross GMV**, per Q09) is **{float(nr['refund_rate_pct']):.2f}%** "
                 f"({_fmt_inr_exact(float(nr['refund_gmv']))} across {int(nr['refunds']):,} refunds; **{float(nr['order_incidence_pct']):.2f}%** order incidence) "
@@ -669,12 +667,12 @@ def answer_question(question: str, data: dict[str, Any]) -> ChatAnswer:
     # Fallback: honest unsupported response
     return ChatAnswer(
         status="unsupported",
-        title="Question Outside Supported Aggregate Intents",
+        title="I don't have an answer for that yet",
         answer_text=(
-            "I couldn't map that question to a verified aggregate query in `data/public/`, so I won't guess or fabricate numbers. "
-            "Try one of the suggested questions below covering GMV, unit economics, hour bands, repeat rate, weekly volume, "
-            "experiment lift, on-time delivery, 4-week forecast, daytime behaviour, refunds, or data quality."
+            "I couldn't match that question to the summary data in this dashboard, so I won't guess. "
+            "Try one of the example questions about GMV, contribution margin, time bands, repeat buying, weekly orders, "
+            "the free-delivery experiment, on-time delivery, the 4-week forecast, daytime habits, refunds, or data cleaning."
         ),
-        explanation="Deterministic intent router returns only verified metrics from approved aggregate tables.",
+        explanation="Only questions covered by the prepared summary tables return numbers.",
         source_reference="No query executed",
     )

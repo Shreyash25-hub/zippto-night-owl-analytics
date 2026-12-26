@@ -28,15 +28,15 @@ from dashboard.components.theme import (
 
 def render(data: dict[str, Any], fs: FilterState) -> None:
     render_header(
-        "Business Performance & Aggregate Drill-Down",
-        f"Aggregate-only view · {fs.scope_label} · All displayed cells satisfy k ≥ 20 minimum group size",
+        "Orders, Delivery & Refund Trends",
+        f"{fs.scope_label} · Explore order volume, basket size, on-time delivery, and refunds by city, week, and hour",
     )
 
     st.markdown(
         """
         <div class="exec-takeaway">
-            <b>Key Takeaway (Post-Launch Baseline):</b>
-            Night orders represent <b>16.89%</b> of post-launch volume (29,343 of 173,726) with higher on-time delivery (<b>80.31%</b> vs 66.58% day, aided by a 15-min vs 10-min promised SLA), but carry a <b>lower AOV</b> (₹475.08 vs ₹575.30) and a <b>higher refund rate</b> (<b>2.72%</b> vs 1.81%).
+            <b>What stands out (Weeks 9–16):</b>
+            Night orders make up <b>16.89%</b> of orders after launch (29,343 of 173,726). They arrive on time more often (<b>80.31%</b> vs 66.58% during the day), though the night target is 15 minutes compared with 10 minutes in the day. On the downside, night baskets are smaller (<b>₹475.08</b> vs ₹575.30) and night refund rates are higher (<b>2.72%</b> vs 1.81%).
         </div>
         """,
         unsafe_allow_html=True,
@@ -44,7 +44,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
 
     agg, _ = filter_aggregate_orders(data, fs)
     if agg.empty:
-        st.warning("No aggregated data matches the selected filters.")
+        st.warning("No orders match these filters. Try broadening your selection on the left.")
         return
 
     hourly_df, hourly_note = filter_hourly_window_cube(data, fs)
@@ -63,7 +63,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             labels={"order_hour_ist": "Hour of Day (IST)", "orders": "Delivered Orders", "period": "Period"},
         )
         fig_h.update_xaxes(dtick=1, range=[-0.6, 23.6])
-        st.plotly_chart(style_fig(fig_h, height=340, title=f"Orders by Hour ({hourly_note}) — 04–05 Closed"), width="stretch")
+        st.plotly_chart(style_fig(fig_h, height=340, title=f"When Do Customers Order? ({hourly_note}) — Closed 4–5 AM"), width="stretch")
 
     with c2:
         by_wk = agg.groupby(["week", "period"], as_index=False).agg(orders=("orders", "sum")).sort_values("week")
@@ -80,7 +80,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         if by_wk["week"].min() < 9 <= by_wk["week"].max():
             fig_w.add_vline(x=8.5, line_dash="dash", line_color=ACCENT_AMBER, annotation_text="Launch Wk 9", annotation_position="top left")
         fig_w.update_xaxes(dtick=1)
-        st.plotly_chart(style_fig(fig_w, height=340, title="Orders by Week (Stacked Night vs Day)"), width="stretch")
+        st.plotly_chart(style_fig(fig_w, height=340, title="How Did Night and Day Orders Track Each Week?"), width="stretch")
 
     # Row 2: Orders by city + AOV weekly trend
     c3, c4 = st.columns(2)
@@ -96,7 +96,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             text_auto=",",
             labels={"city_clean": "City", "orders": "Delivered Orders", "period": "Period"},
         )
-        st.plotly_chart(style_fig(fig_c, height=330, title="Delivered Orders by City"), width="stretch")
+        st.plotly_chart(style_fig(fig_c, height=330, title="Which Cities Had the Most Orders?"), width="stretch")
 
     with c4:
         wk_aov = agg.groupby(["week", "period"], as_index=False).agg(gmv=("gross_gmv_inr", "sum"), orders=("orders", "sum"))
@@ -111,7 +111,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             labels={"week": "Week Number", "aov": "AOV (₹ GMV / Order)", "period": "Period"},
         )
         fig_aov.update_xaxes(dtick=1)
-        st.plotly_chart(style_fig(fig_aov, height=330, title="AOV Trend by Week (Night vs Day)"), width="stretch")
+        st.plotly_chart(style_fig(fig_aov, height=330, title="How Does Average Order Value Compare?"), width="stretch")
 
     # Row 3: On-time %, Refund rate %, Weekly Repeat Rate %
     c5, c6, c7 = st.columns(3)
@@ -148,7 +148,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             color_discrete_map={"night": ACCENT_NEG, "day": ACCENT_BLUE},
             labels={"week": "Week", "refund_rate_pct": "Refund Rate (% GMV)", "period": "Period"},
         )
-        st.plotly_chart(style_fig(fig_rr, height=300, title="Refund Rate % (City × Week Exact, k ≥ 21)"), width="stretch")
+        st.plotly_chart(style_fig(fig_rr, height=300, title="Refund Rate (% of Sales)"), width="stretch")
 
     with c7:
         wcr = data["agg_weekly_cust_rep"]
@@ -172,18 +172,18 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             color_discrete_map={"night": ACCENT_TEAL, "day": ACCENT_BLUE},
             labels={"week": "Week", "repeat_pct": "Weekly Repeat % (2+ ord/wk)", "period": "Period"},
         )
-        st.plotly_chart(style_fig(fig_rep, height=300, title="Within-Week Repeat Rate %"), width="stretch")
+        st.plotly_chart(style_fig(fig_rep, height=300, title="Weekly Repeat Rate (2+ Orders)"), width="stretch")
 
     # Privacy-Safe Aggregate Drill-Down: City → Week → Hour Band (k >= 131!)
     st.markdown("---")
-    st.markdown("#### Interactive Aggregate Drill-Down: City → Week → Hour Band *(k ≥ 131/cell)*")
+    st.markdown("#### Drill Down: City → Week → Hour Band")
     d1, d2 = st.columns(2)
     with d1:
-        dd_city = st.selectbox("1. Drill City", ["All Filtered"] + sorted(wk_hb_df["city_clean"].unique().tolist()))
+        dd_city = st.selectbox("Choose a City", ["All Filtered"] + sorted(wk_hb_df["city_clean"].unique().tolist()))
     sub_dd = wk_hb_df if dd_city == "All Filtered" else wk_hb_df.loc[wk_hb_df["city_clean"] == dd_city]
     with d2:
         avail_weeks = sorted(int(w) for w in sub_dd["week"].unique())
-        dd_week = st.selectbox("2. Drill Week", ["All Weeks"] + avail_weeks)
+        dd_week = st.selectbox("Choose a Week", ["All Weeks"] + avail_weeks)
     if dd_week != "All Weeks":
         sub_dd = sub_dd.loc[sub_dd["week"] == dd_week]
 
@@ -227,10 +227,10 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                 )
             )
     fig_dd.update_layout(barmode="stack", xaxis_title=x_title, yaxis_title="Delivered Orders")
-    st.plotly_chart(style_fig(fig_dd, height=320, title=f"Aggregate Drill-Down: {dd_city} → Week {dd_week}"), width="stretch")
+    st.plotly_chart(style_fig(fig_dd, height=320, title=f"Orders Breakdown: {dd_city} → Week {dd_week}"), width="stretch")
 
     st.download_button(
-        "Download Aggregate Drill-Down Table (CSV)",
+        "Download Drill-Down Data (CSV)",
         data=dd_agg.to_csv(index=False).encode("utf-8"),
         file_name="business_performance_drilldown.csv",
         mime="text/csv",

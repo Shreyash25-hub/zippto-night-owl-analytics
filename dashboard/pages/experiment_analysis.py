@@ -21,14 +21,14 @@ from dashboard.components.theme import (
 
 def render(data: dict[str, Any], fs: FilterState) -> None:
     render_header(
-        "Free-Delivery Experiment Analysis (RCT)",
-        "Aggregate-only view · Randomised user-level test (n = 42,000 assigned users, zero-order users included) · Free Delivery vs Control",
+        "Did Free Delivery Increase Night Orders?",
+        "We compared two groups of 42,000 assigned customers — Free Delivery vs Control — including customers who placed no orders.",
     )
 
     st.markdown(
         """
         <div class="decision-box">
-            <b>Recommendation: STOP universal night free delivery.</b> Although night orders/user rose <b>+14.85%</b> over 8 weeks, the promo destroyed <b>−₹12.73/assigned user</b> in night variable contribution (95% CI [−₹14.38, −₹11.15], p = 7.3 × 10⁻⁵⁴), lost money in <b>all 4 cities</b>, showed no significant new-buyer conversion lift (p = 0.377), and decayed <b>88% by Weeks 7–8</b> (Week 8 lift: <b>−0.03%</b>, p = 0.994).
+            <b>Recommendation: Stop free night delivery for everyone.</b> Night orders per customer went up <b>+14.85%</b> over 8 weeks, but the promotion lost <b>−₹12.73 per assigned customer</b> before store costs (95% CI [−₹14.38, −₹11.15], p = 7.3 × 10⁻⁵⁴). It lost money in <b>all 4 cities</b>, did not clearly attract new night buyers (p = 0.377), and the lift faded by <b>88% in Weeks 7–8</b> (Week 8: <b>−0.03%</b>, p = 0.994).
         </div>
         """,
         unsafe_allow_html=True,
@@ -48,7 +48,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         return
 
     if len(fs.cities) < 4:
-        st.caption(f"Headline KPI cards filtered to {', '.join(fs.cities)} (full 8-week post-launch RCT window). Statistical CIs & novelty panels below reflect the full randomised 42,000-user sample.")
+        st.caption(f"The cards below are filtered to {', '.join(fs.cities)} (Weeks 9–16). The charts and test tables use all 42,000 customers.")
 
     t_row = sub_u.loc[sub_u["experiment_group"] == "free_delivery"].sum(numeric_only=True)
     c_row = sub_u.loc[sub_u["experiment_group"] == "control"].sum(numeric_only=True)
@@ -66,15 +66,15 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
 
     k1, k2, k3, k4, k5 = st.columns(5)
     with k1:
-        render_kpi_card("Assigned Users", f"{n_t + n_c:,}", f"T: {n_t:,} | C: {n_c:,}", "info")
+        render_kpi_card("Assigned Customers", f"{n_t + n_c:,}", f"Free: {n_t:,} | Ctrl: {n_c:,}", "info")
     with k2:
-        render_kpi_card("Night Conversion", f"{t_conv:.2f}% vs {c_conv:.2f}%", f"Δ {t_conv - c_conv:+.2f} pp (p=0.377 full)", "neutral")
+        render_kpi_card("Tried Night Ordering", f"{t_conv:.2f}% vs {c_conv:.2f}%", f"Diff {t_conv - c_conv:+.2f} pp (p = 0.377)", "neutral")
     with k3:
-        render_kpi_card("Night Orders / User", f"{t_freq:.4f} vs {c_freq:.4f}", f"Lift: {lift_freq:+.2f}%" if pd.notna(lift_freq) else "N/A", "pos" if pd.notna(lift_freq) and lift_freq > 0 else "neutral")
+        render_kpi_card("Night Orders / Customer", f"{t_freq:.4f} vs {c_freq:.4f}", f"Change: {lift_freq:+.2f}%" if pd.notna(lift_freq) else "N/A", "pos" if pd.notna(lift_freq) and lift_freq > 0 else "neutral")
     with k4:
-        render_kpi_card("Night AOV (Order)", f"{fmt_inr_exact(t_aov)} vs {fmt_inr_exact(c_aov)}" if pd.notna(t_aov) and pd.notna(c_aov) else "N/A", "Δ +₹0.99 (p=0.705 full)", "neutral")
+        render_kpi_card("Night Basket (AOV)", f"{fmt_inr_exact(t_aov)} vs {fmt_inr_exact(c_aov)}" if pd.notna(t_aov) and pd.notna(c_aov) else "N/A", "Diff +₹0.99 (p = 0.705)", "neutral")
     with k5:
-        render_kpi_card("Night Var. CM / User", f"{fmt_inr_exact(t_cm)} vs {fmt_inr_exact(c_cm)}", f"Δ {fmt_inr_exact(t_cm - c_cm)} / user", "neg" if (t_cm - c_cm) < 0 else "pos")
+        render_kpi_card("Night Contribution / Customer", f"{fmt_inr_exact(t_cm)} vs {fmt_inr_exact(c_cm)}", f"Diff {fmt_inr_exact(t_cm - c_cm)} / customer", "neg" if (t_cm - c_cm) < 0 else "pos")
 
     # Charts Row 1: Weekly Novelty + Profit Bridge
     c_l, c_r = st.columns([1.35, 1.0])
@@ -98,15 +98,15 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                 y=exp_wk["diff_orders_per_user"],
                 mode="lines+markers",
                 line=dict(color=ACCENT_TEAL, width=2.5),
-                name="Δ Orders / User (T − C)",
+                name="Free Delivery − Control",
                 customdata=exp_wk[["rel_lift_orders_pct", "orders_p_value", "diff_night_var_cm_per_user"]].to_numpy(),
-                hovertemplate="<b>%{x}</b><br>Δ Orders/User: %{y:+.4f}<br>Rel. Lift: %{customdata[0]:+.1f}%<br>p-value: %{customdata[1]:.4f}<br>Δ Var. CM/User: ₹%{customdata[2]:+.2f}<extra></extra>",
+                hovertemplate="<b>%{x}</b><br>Order diff / customer: %{y:+.4f}<br>% change: %{customdata[0]:+.1f}%<br>p-value: %{customdata[1]:.4f}<br>Contribution diff / customer: ₹%{customdata[2]:+.2f}<extra></extra>",
             )
         )
         fig_nov.add_hline(y=0, line_dash="dash", line_color="#94A3B8", line_width=1)
         ols_b3 = nov["ols_night_orders_clustered"]["treatment_x_week"]
-        fig_nov.update_yaxes(title="Δ Night Orders / Assigned User")
-        st.plotly_chart(style_fig(fig_nov, height=360, title=f"Weekly Novelty Decay (OLS T×Wk = {ols_b3['coef']:.5f}, p = {ols_b3['p_value']:.2e})"), width="stretch")
+        fig_nov.update_yaxes(title="Extra Night Orders per Customer")
+        st.plotly_chart(style_fig(fig_nov, height=360, title=f"Did the Free-Delivery Lift Last Over Time? (p = {ols_b3['p_value']:.2e})"), width="stretch")
 
     with c_r:
         nb = exp_br.loc[exp_br["scope"] == "Night (Variable Bridge)"].copy()
@@ -121,8 +121,8 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             )
         )
         fig_br.add_hline(y=0, line_color="#64748B", line_width=1)
-        fig_br.update_yaxes(title="₹ / Assigned User (T − C)")
-        st.plotly_chart(style_fig(fig_br, height=360, title="Night Profit Bridge (Full RCT, per Assigned User)"), width="stretch")
+        fig_br.update_yaxes(title="₹ per Customer (Free Delivery − Control)")
+        st.plotly_chart(style_fig(fig_br, height=360, title="Where Did the Money Go? (per Customer)"), width="stretch")
 
     c3, c4 = st.columns(2)
     with c3:
@@ -139,39 +139,75 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                 name="95% CI",
             )
         )
-        fig_wcm.add_trace(go.Scatter(x=x_w, y=exp_wk["diff_night_var_cm_per_user"], mode="lines+markers", line=dict(color=ACCENT_NEG, width=2.5), name="Δ Night Var. CM / User"))
+        fig_wcm.add_trace(go.Scatter(x=x_w, y=exp_wk["diff_night_var_cm_per_user"], mode="lines+markers", line=dict(color=ACCENT_NEG, width=2.5), name="Free Delivery − Control"))
         fig_wcm.add_hline(y=0, line_dash="dash", line_color="#94A3B8", line_width=1)
-        fig_wcm.update_yaxes(title="INR / Assigned User")
-        st.plotly_chart(style_fig(fig_wcm, height=320, title="Weekly Night Variable CM Loss (₹ / User)"), width="stretch")
+        fig_wcm.update_yaxes(title="₹ per Customer")
+        st.plotly_chart(style_fig(fig_wcm, height=320, title="Weekly Night Contribution Loss per Customer (₹)"), width="stretch")
 
     with c4:
         fig_ch = go.Figure()
-        fig_ch.add_trace(go.Bar(x=exp_city["city_clean"], y=exp_city["diff_night_var_cm_per_user"], name="Night Δ Var. CM / User", marker_color=ACCENT_NEG, text=[f"₹{v:+.2f}" for v in exp_city["diff_night_var_cm_per_user"]], textposition="outside"))
+        fig_ch.add_trace(go.Bar(x=exp_city["city_clean"], y=exp_city["diff_night_var_cm_per_user"], name="Free Delivery − Control", marker_color=ACCENT_NEG, text=[f"₹{v:+.2f}" for v in exp_city["diff_night_var_cm_per_user"]], textposition="outside"))
         fig_ch.add_hline(y=0, line_color="#64748B", line_width=1)
-        fig_ch.update_yaxes(title="INR / Assigned User (T − C)")
-        st.plotly_chart(style_fig(fig_ch, height=320, title="City-Level Night Variable CM Impact (All 4 Negative)"), width="stretch")
+        fig_ch.update_yaxes(title="₹ per Customer (Free Delivery − Control)")
+        st.plotly_chart(style_fig(fig_ch, height=320, title="Did Free Delivery Lose Money in Every City?"), width="stretch")
 
-    st.markdown("#### Full Hypothesis Test Results (All 42,000 Assigned Users, Seed = 42, 5,000 Bootstraps)")
+    st.markdown("#### Detailed Experiment Results")
+    st.caption(
+        "All 42,000 assigned customers are included (random seed = 42, 5,000 bootstrap samples). "
+        "A small p-value (below 0.05) means the difference is unlikely to be due to random chance; "
+        "the 95% confidence interval shows the likely range for the true difference."
+    )
     disp_cols = [
         "category", "metric", "treat_value", "ctrl_value", "diff_treat_minus_ctrl",
         "rel_lift_pct", "ci_95_lo", "ci_95_hi", "test_method", "p_value", "effect_size", "stat_sig_5pct",
     ]
-    st.dataframe(exp_sum[disp_cols], width="stretch", hide_index=True)
+    exp_disp = exp_sum[disp_cols].rename(
+        columns={
+            "category": "Category",
+            "metric": "Metric",
+            "treat_value": "Free Delivery Group",
+            "ctrl_value": "Control Group",
+            "diff_treat_minus_ctrl": "Difference Between Groups",
+            "rel_lift_pct": "Percentage Change",
+            "ci_95_lo": "95% Confidence Interval — Lower",
+            "ci_95_hi": "95% Confidence Interval — Upper",
+            "test_method": "Statistical Test",
+            "p_value": "P-value",
+            "effect_size": "Effect Size",
+            "stat_sig_5pct": "Statistically Significant?",
+        }
+    )
+    st.dataframe(exp_disp, width="stretch", hide_index=True)
 
-    with st.expander("Pre-Treatment Randomisation Balance & SRM Checks"):
+    with st.expander("Were the Two Groups Balanced Before Launch?"):
         integ = nov["integrity"]
         st.markdown(
-            f"**SRM Check:** `χ² = {integ['srm_chi2']}`, **`p = {integ['srm_p_value']}`** (`PASS`) · "
-            f"**Duplicates:** `{integ['duplicate_assignments']}` · **Missing:** `{integ['missing_assignments']}` · "
-            f"**City Homogeneity:** `p = {integ['city_homogeneity_p_value']}` · "
-            f"**Pre-Launch Night Orders:** `{integ['pre_launch_night_orders']}`"
+            f"**Group-size check (SRM):** `χ² = {integ['srm_chi2']}`, **`p = {integ['srm_p_value']}`** (balanced — close to 50/50) · "
+            f"**Duplicate assignments:** `{integ['duplicate_assignments']}` · **Missing:** `{integ['missing_assignments']}` · "
+            f"**City split check:** `p = {integ['city_homogeneity_p_value']}` · "
+            f"**Night orders before launch:** `{integ['pre_launch_night_orders']}`"
         )
-        st.dataframe(exp_bal, width="stretch", hide_index=True)
+        bal_disp = exp_bal.rename(
+            columns={
+                "covariate": "Pre-Launch Measure",
+                "denominator": "Who Is Included",
+                "treat_n": "Free Delivery Count",
+                "ctrl_n": "Control Count",
+                "treat_mean": "Free Delivery Average",
+                "ctrl_mean": "Control Average",
+                "diff_treat_minus_ctrl": "Difference Between Groups",
+                "smd": "Standardised Difference",
+                "t_or_chi2_stat": "Test Statistic",
+                "p_value": "P-value",
+                "balanced_flag": "Balance Check",
+            }
+        )
+        st.dataframe(bal_disp, width="stretch", hide_index=True)
 
     dl1, dl2, dl3 = st.columns(3)
     with dl1:
-        st.download_button("Download Experiment Summary (CSV)", exp_sum.to_csv(index=False).encode("utf-8"), "experiment_summary.csv", "text/csv")
+        st.download_button("Download Experiment Results (CSV)", exp_sum.to_csv(index=False).encode("utf-8"), "experiment_summary.csv", "text/csv")
     with dl2:
-        st.download_button("Download Weekly Effects (CSV)", exp_wk.to_csv(index=False).encode("utf-8"), "experiment_weekly_effects.csv", "text/csv")
+        st.download_button("Download Weekly Experiment Effects (CSV)", exp_wk.to_csv(index=False).encode("utf-8"), "experiment_weekly_effects.csv", "text/csv")
     with dl3:
-        st.download_button("Download Balance Table (CSV)", exp_bal.to_csv(index=False).encode("utf-8"), "experiment_balance.csv", "text/csv")
+        st.download_button("Download Group Balance Check (CSV)", exp_bal.to_csv(index=False).encode("utf-8"), "experiment_balance.csv", "text/csv")

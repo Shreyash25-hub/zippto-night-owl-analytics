@@ -29,16 +29,17 @@ from dashboard.components.theme import (
 
 def render(data: dict[str, Any], fs: FilterState) -> None:
     render_header(
-        "Executive Overview — Zippto Night Owl",
-        f"Aggregate-only public view · {fs.scope_label} · Cities: {len(fs.cities)} · Period: {', '.join(fs.periods).title()} · Experiments: {', '.join(fs.experiment_groups)}",
+        "Zippto Night Owl — Overview",
+        f"{fs.scope_label} · {len(fs.cities)} cities · Period: {', '.join(p.title() for p in fs.periods)} · Groups: {', '.join('Free Delivery' if g == 'free_delivery' else 'Control' for g in fs.experiment_groups)}",
     )
 
     st.markdown(
         """
         <div class="exec-takeaway">
-            <b>Executive Takeaway (Validated Post-Launch Baseline, Wks 9–16):</b>
-            Night Owl has strong customer retention (<b>85.72% night repeat rate</b>), yet overall night full contribution margin is <b>−₹24.36 / order</b> compared with <b>+₹94.88 / order</b> during the day.
-            Night orders are <b>variable-positive (+₹45.87 / order)</b> before fixed dark-store overhead (₹70.23 / order); losses vary sharply by city density (<b>Bengaluru −₹4.69 / order</b> near break-even vs <b>Hyderabad −₹54.67 / order</b>), pointing to targeted restructuring rather than blanket shutdown.
+            <b>The short story (Weeks 9–16):</b>
+            Customers keep coming back to Night Owl — <b>85.72% of night buyers ordered more than once</b>.
+            Still, night orders lost <b>−₹24.36 per order</b> overall, while day orders made <b>+₹94.88 per order</b>.
+            Before store costs, night orders actually earn <b>+₹45.87 per order</b>. Fixed night store costs (₹70.23 per order) are what pull the margin negative, especially in lower-volume cities (<b>Bengaluru −₹4.69</b> vs <b>Hyderabad −₹54.67</b>). So fixing the setup makes more sense than shutting Night Owl down.
         </div>
         """,
         unsafe_allow_html=True,
@@ -46,7 +47,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
 
     agg, grain_note = filter_aggregate_orders(data, fs)
     if agg.empty:
-        st.warning("No aggregated data matches the selected filters. Adjust sidebar selections.")
+        st.warning("No orders match these filters. Try selecting more cities, weeks, or hour bands on the left.")
         return
 
     # Use ONLY exact unsuppressed coarse tables for Net GMV, Refunds, and Full CM!
@@ -54,9 +55,9 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     has_exact = not exact_df.empty
 
     if grain_note == "weekly_privacy_rollup":
-        st.info("Privacy rollup active (k ≥ 20): custom hour-band + single experiment arm uses weekly aggregate grain.")
+        st.info("Showing weekly totals for this combination because daily slices would be too small to display safely.")
     if not has_exact:
-        st.caption("Refund & full contribution metrics are 'Not disclosed' for this custom sub-slice to prevent low-count refund disclosure (k < 20). Order volume, Gross GMV, AOV, and On-Time % remain exact.")
+        st.caption("Refunds, Net GMV, and full contribution are hidden for this custom slice because there are too few refund records to show them safely. Orders, Gross GMV, AOV, and On-Time % are still exact.")
 
     cal = filter_store_night_city_daily(data, fs)
     full_arms_selected = len(fs.experiment_groups) == 2
@@ -145,24 +146,24 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     with c4:
         render_kpi_card("Net GMV", net_gmv_txt, net_gmv_sub, "pos" if has_exact else "neutral")
     with c5:
-        render_kpi_card("Night AOV", fmt_inr_exact(night_aov) if pd.notna(night_aov) else "N/A", "Gross GMV / order", "neutral")
+        render_kpi_card("Night AOV", fmt_inr_exact(night_aov) if pd.notna(night_aov) else "N/A", "Average basket size", "neutral")
 
     # KPI Row 2
     c6, c7, c8, c9 = st.columns(4)
     with c6:
         if pd.notna(night_cm_order):
-            render_kpi_card("Night CM / Order (Full)", fmt_inr_exact(night_cm_order), f"Pre-store: {fmt_inr_exact(night_cm_var)}", "neg" if night_cm_order < 0 else "pos")
+            render_kpi_card("Night Contribution / Order", fmt_inr_exact(night_cm_order), f"Before store cost: {fmt_inr_exact(night_cm_var)}", "neg" if night_cm_order < 0 else "pos")
         else:
-            render_kpi_card("Night CM / Order (Full)", "Not disclosed" if (not has_exact and n_night > 0) else "N/A", "Post-launch exact grain", "neutral")
+            render_kpi_card("Night Contribution / Order", "Hidden" if (not has_exact and n_night > 0) else "N/A", "Needs wider date/group filter", "neutral")
     with c7:
         if pd.notna(day_cm_order):
-            render_kpi_card("Day CM / Order (Full)", fmt_inr_exact(day_cm_order), "No night fixed cost", "pos" if day_cm_order >= 0 else "neg")
+            render_kpi_card("Day Contribution / Order", fmt_inr_exact(day_cm_order), "No night store cost", "pos" if day_cm_order >= 0 else "neg")
         else:
-            render_kpi_card("Day CM / Order (Full)", "Not disclosed" if (not has_exact and n_day > 0) else "N/A", "Post-launch exact grain", "neutral")
+            render_kpi_card("Day Contribution / Order", "Hidden" if (not has_exact and n_day > 0) else "N/A", "Needs wider date/group filter", "neutral")
     with c8:
         render_kpi_card("Night Repeat Rate", f"{night_repeat:.2f}%" if pd.notna(night_repeat) else "N/A", repeat_sub, "pos" if pd.notna(night_repeat) and night_repeat >= 75 else "neutral")
     with c9:
-        render_kpi_card("Night On-Time %", f"{night_on_time:.2f}%" if pd.notna(night_on_time) else "N/A", "15-min promised SLA", "pos" if pd.notna(night_on_time) and night_on_time >= 75 else "neutral")
+        render_kpi_card("Night On-Time %", f"{night_on_time:.2f}%" if pd.notna(night_on_time) else "N/A", "15-minute night target", "pos" if pd.notna(night_on_time) and night_on_time >= 75 else "neutral")
 
     # Charts Row 1
     col_l, col_r = st.columns([1.65, 1.0])
@@ -182,7 +183,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         fig_daily.update_traces(line=dict(width=1.8))
         if x_col == "order_date_ist" and trend[x_col].min() < "2026-09-28" <= trend[x_col].max():
             fig_daily.add_vline(x="2026-09-28", line_dash="dash", line_color="#F59E0B", annotation_text="Night Launch", annotation_position="top left")
-        title_t = "Daily Delivered Order Trend (Night vs Day)" if x_col == "order_date_ist" else "Weekly Delivered Order Trend (Privacy Rollup)"
+        title_t = "How Did Daily Orders Change Over Time?" if x_col == "order_date_ist" else "How Did Weekly Orders Change Over Time?"
         st.plotly_chart(style_fig(fig_daily, height=340, title=title_t), width="stretch")
 
     with col_r:
@@ -234,10 +235,10 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         )
         city_gmv["net_gmv"] = city_gmv["gross_gmv"] + city_gmv["refund_gmv"]
         city_gmv = city_gmv.sort_values("net_gmv", ascending=False)
-        y_col_c, title_c = "net_gmv", "City-Wise Net GMV (Ranked, Exact)"
+        y_col_c, title_c = "net_gmv", "Which Cities Brought In the Most Net GMV?"
     else:
         city_gmv = agg.groupby("city_clean", as_index=False).agg(orders=("orders", "sum"), gross_gmv=("gross_gmv_inr", "sum")).sort_values("gross_gmv", ascending=False)
-        y_col_c, title_c = "gross_gmv", "City-Wise Gross GMV (Net GMV Not Disclosed)"
+        y_col_c, title_c = "gross_gmv", "Which Cities Brought In the Most Gross GMV?"
 
     with col_c1:
         fig_cg = go.Figure(
@@ -273,9 +274,9 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                 labels={"city_clean": "City", "full_cm_per_order": "Full CM / Order (₹)", "period": "Period"},
             )
             fig_cm.add_hline(y=0, line_color="#64748B", line_width=1)
-            st.plotly_chart(style_fig(fig_cm, height=340, title="City-Wise Full Contribution Margin / Order (₹)"), width="stretch")
+            st.plotly_chart(style_fig(fig_cm, height=340, title="How Does Contribution / Order Compare by City? (₹)"), width="stretch")
         else:
-            st.info("Select full post-launch window / week range (both arms or all bands) to view exact city-wise CM.")
+            st.info("Widen your date or group filter to view city-level contribution per order.")
 
     worst_city_line = ""
     if has_exact and pd.notna(night_cm_order):
@@ -289,16 +290,16 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         worst = cn.sort_values("cm_ord").iloc[0]
         best = cn.sort_values("cm_ord", ascending=False).iloc[0]
         worst_city_line = (
-            f"<br>• <b>City spread (night CM/order):</b> Worst is <b>{worst['city_clean']} ({fmt_inr_exact(worst['cm_ord'])})</b> "
-            f"vs best <b>{best['city_clean']} ({fmt_inr_exact(best['cm_ord'])})</b>."
+            f"<br>• <b>City gap (night contribution/order):</b> Lowest is <b>{worst['city_clean']} ({fmt_inr_exact(worst['cm_ord'])})</b> "
+            f"and closest to breaking even is <b>{best['city_clean']} ({fmt_inr_exact(best['cm_ord'])})</b>."
         )
 
     st.markdown(
         f"""
         <div class="insight-box">
-            <b>Live Executive Snapshot ({fs.scope_label}):</b><br>
-            • Filtered volume: <b>{total_orders:,}</b> delivered orders ({night_share:.2f}% night share){f", generating <b>{fmt_inr_exact(net_gmv)}</b> Net GMV" if has_exact else f" (Gross GMV <b>{fmt_inr_exact(gross_gmv)}</b>; Net GMV not disclosed for this custom sub-slice)"}.
-            {f"<br>• Night profitability: <b>{fmt_inr_exact(night_cm_var)}/order</b> before fixed store costs vs <b>{fmt_inr_exact(night_cm_order)}/order</b> full CM." if pd.notna(night_cm_order) else ""}
+            <b>Summary for current filters ({fs.scope_label}):</b><br>
+            • Orders: <b>{total_orders:,}</b> delivered ({night_share:.2f}% at night){f", with <b>{fmt_inr_exact(net_gmv)}</b> in Net GMV" if has_exact else f" (Gross GMV <b>{fmt_inr_exact(gross_gmv)}</b>; Net GMV is hidden for this custom slice)"}.
+            {f"<br>• Night Contribution / Order: <b>{fmt_inr_exact(night_cm_var)}</b> before store costs, and <b>{fmt_inr_exact(night_cm_order)}</b> after store costs." if pd.notna(night_cm_order) else ""}
             {worst_city_line}
         </div>
         """,
@@ -306,7 +307,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     )
 
     st.download_button(
-        "Download City GMV Summary (CSV)",
+        "Download City Sales Table (CSV)",
         data=city_gmv.to_csv(index=False).encode("utf-8"),
         file_name="executive_city_gmv.csv",
         mime="text/csv",

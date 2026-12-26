@@ -21,8 +21,8 @@ from dashboard.components.theme import (
 
 def render(data: dict[str, Any], fs: FilterState) -> None:
     render_header(
-        "Four-Week Night Demand Forecast (Bonus 2)",
-        "Status-quo statistical projection (23 Nov – 20 Dec 2026 IST) · Chronological 42d train / 14d validation split · Aggregate-only",
+        "Night Demand Forecast — Next 4 Weeks",
+        "An estimate of night orders for the next four weeks, based on the last eight weeks of order history.",
     )
 
     fc = data["forecast_df"].copy()
@@ -49,12 +49,11 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     st.markdown(
         f"""
         <div class="exec-takeaway">
-            <b>Forecast Takeaway (Status-Quo Projection — Not a Guarantee):</b>
-            Assuming unchanged pricing and dark-store footprint, the next 28 days (<b>Weeks 17–20</b>) are projected at
-            <b>{total_28d:,.0f} night orders</b> (avg <b>{avg_daily:.1f}/day</b>; residual σ = {sigma:.2f}/day).
-            On the chronological 14-day holdout, the simple <b>7-day Seasonal Naive baseline</b> beat OLS on MAE
-            (<b>{float(best_naive['mae']):.2f}</b> vs {float(ols_row['mae']):.2f}) and MAPE (<b>{float(best_naive['mape_pct']):.2f}%</b> vs {float(ols_row['mape_pct']):.2f}%),
-            so treat the negative linear trend slope cautiously.
+            <b>What the Next Four Weeks Could Look Like:</b>
+            If pricing and store count stay the same, the next 28 days (<b>Weeks 17–20</b>) could bring about
+            <b>{total_28d:,.0f} night orders</b> (around <b>{avg_daily:.1f} per day</b>, typical swing ±{sigma:.2f}/day).
+            Keep in mind this is an estimate, not a promise — actual orders will change if free delivery ends or stores close.
+            On earlier data, the simple <b>last-week-repeats baseline</b> was closer on average error (<b>{float(best_naive['mae']):.2f}</b> vs {float(ols_row['mae']):.2f} orders/day; MAPE <b>{float(best_naive['mape_pct']):.2f}%</b> vs {float(ols_row['mape_pct']):.2f}%), so take the downward trend cautiously.
         </div>
         """,
         unsafe_allow_html=True,
@@ -62,27 +61,27 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
 
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        render_kpi_card("28-Day Forecast Total", f"{total_28d:,.0f}", "Weeks 17–20 (23 Nov–20 Dec)", "info")
+        render_kpi_card("Estimated 28-Day Orders", f"{total_28d:,.0f}", "23 Nov – 20 Dec 2026", "info")
     with k2:
-        render_kpi_card("Avg Daily Forecast", f"{avg_daily:.1f} / day", f"Residual σ = {sigma:.2f} / day", "info")
+        render_kpi_card("Average per Day", f"{avg_daily:.1f} / day", f"Typical swing: ±{sigma:.2f}", "info")
     with k3:
         render_kpi_card(
-            "Best MAE Baseline",
+            "Simple Baseline Error",
             f"{float(best_naive['mae']):.2f}",
-            f"Seasonal Naive (MAPE {float(best_naive['mape_pct']):.2f}%)",
+            f"7-day lag (MAPE {float(best_naive['mape_pct']):.2f}%)",
             "pos",
         )
     with k4:
         render_kpi_card(
-            "OLS (DoW + Trend)",
+            "Trend Model (OLS)",
             f"RMSE {float(ols_row['rmse']):.2f}",
             f"MAE {float(ols_row['mae']):.2f} · MAPE {float(ols_row['mape_pct']):.2f}%",
             "neutral",
         )
 
     st.caption(
-        "Scope note: Forecast outputs reflect the validated all-city post-launch aggregate series (Weeks 9–16, n = 56 days). "
-        "Sidebar city/week filters do not retrain the underlying time-series model."
+        "This forecast uses all 4 cities combined across the 8 weeks after launch (56 days). "
+        "Sidebar filters do not change the forecast model."
     )
 
     # Main Historical + Forecast Chart with 80% & 95% PIs
@@ -156,7 +155,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     fig.update_yaxes(title="Daily Night Orders")
     fig.update_xaxes(title="Date (IST)")
     st.plotly_chart(
-        style_fig(fig, height=400, title="Historical Actuals vs 28-Day Night Demand Forecast (with 80% & 95% PIs)"),
+        style_fig(fig, height=400, title="Past Night Orders vs Next 4 Weeks (with 80% and 95% Ranges)"),
         width="stretch",
     )
 
@@ -178,7 +177,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
 
     c1, c2 = st.columns([1.15, 1.0])
     with c1:
-        st.markdown("#### Weekly Forecast Totals (Weeks 17–20)")
+        st.markdown("#### Expected Weekly Night Orders (Weeks 17–20)")
         fig_wk = go.Figure(
             go.Bar(
                 x=[f"Wk {int(w)}" for w in wk_fc["forecast_week"]],
@@ -188,36 +187,37 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                 textposition="outside",
             )
         )
-        fig_wk.update_yaxes(title="Projected Weekly Night Orders", range=[0, wk_fc["forecast_orders"].max() * 1.18])
-        st.plotly_chart(style_fig(fig_wk, height=290, title="Weekly Projected Night Order Volume"), width="stretch")
+        fig_wk.update_yaxes(title="Expected Night Orders", range=[0, wk_fc["forecast_orders"].max() * 1.18])
+        st.plotly_chart(style_fig(fig_wk, height=290, title="Projected Orders Each Week"), width="stretch")
         st.dataframe(
             wk_fc.rename(
                 columns={
                     "forecast_week": "Week",
                     "start_date": "Start",
                     "end_date": "End",
-                    "forecast_orders": "Forecast Orders",
+                    "forecast_orders": "Expected Orders",
                     "avg_daily": "Avg / Day",
-                    "sum_pi80_lo": "80% Lo*",
-                    "sum_pi80_hi": "80% Hi*",
-                    "sum_pi95_lo": "95% Lo*",
-                    "sum_pi95_hi": "95% Hi*",
+                    "sum_pi80_lo": "80% Low*",
+                    "sum_pi80_hi": "80% High*",
+                    "sum_pi95_lo": "95% Low*",
+                    "sum_pi95_hi": "95% High*",
                 }
             ),
             width="stretch",
             hide_index=True,
         )
-        st.caption("*Sum of daily prediction-interval bounds shown for directional range; true weekly variance accounts for forecast error correlation across days.")
+        st.caption("*These weekly ranges simply add up the daily low and high estimates to give a rough sense of uncertainty.")
 
     with c2:
-        st.markdown("#### Chronological Holdout Performance (42d Train → 14d Val)")
+        st.markdown("#### How the Forecast Performed on Earlier Data")
+        st.caption("Trained on the first 42 days after launch (Weeks 9–14) and tested on the next 14 days (Weeks 15–16) — keeping time in order.")
         st.dataframe(
             fmetrics.rename(
                 columns={
                     "model": "Model",
-                    "mae": "MAE (orders/day)",
+                    "mae": "Average Error (MAE)",
                     "rmse": "RMSE (orders/day)",
-                    "mape_pct": "MAPE (%)",
+                    "mape_pct": "Error % (MAPE)",
                 }
             ),
             width="stretch",
@@ -226,18 +226,17 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         st.markdown(
             """
             <div class="insight-box">
-                <b>Methodology & Key Limitations</b><br>
-                • <b>No random splitting:</b> Trained on first 42 post-launch days (Wks 9–14), evaluated on final 14 days (Wks 15–16), then refit on all 56 days.<br>
-                • <b>Simple baseline wins on MAE/MAPE:</b> With only 8 weeks of history, 7-day Seasonal Naive outperformed OLS on MAE (19.36 vs 23.60) and MAPE (3.91% vs 4.61%).<br>
-                • <b>Novelty-decay confounding:</b> The OLS linear slope (−1.05 orders/day²) partly reflects decaying free-delivery lift rather than organic demand erosion.<br>
-                • <b>Status-quo assumption:</b> Ending free delivery or consolidating dark stores will shift demand — re-forecast 1–2 weeks after any policy change.<br>
-                • <b>No external regressors:</b> Holidays, weather, and competitor promos are unobserved in this window.
+                <b>What to keep in mind</b><br>
+                • <b>Simple beat complex on MAE:</b> With only 8 weeks of data, repeating last week's day-of-week orders had a lower average error (19.36) than the trend model (23.60).<br>
+                • <b>Why the trend slopes down:</b> Part of the drop (−1.05 orders/day²) likely reflects the free-delivery lift fading, not customers abandoning Night Owl.<br>
+                • <b>If policies change:</b> Stopping free delivery or closing stores will move demand. This forecast should be rerun 1–2 weeks after any change.<br>
+                • <b>Missing factors:</b> Holidays, weather, and competitor offers are not in the data.
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    with st.expander("View All 28 Daily Forecast Rows (23 Nov – 20 Dec 2026 IST)"):
+    with st.expander("See All 28 Daily Estimates (23 Nov – 20 Dec 2026)"):
         st.dataframe(
             fc.drop(columns=["date"]).rename(
                 columns={
@@ -258,14 +257,14 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     dl1, dl2 = st.columns(2)
     with dl1:
         st.download_button(
-            "Download 28-Day Forecast (CSV)",
+            "Download 28-Day Forecast Table (CSV)",
             fc.drop(columns=["date"]).to_csv(index=False).encode("utf-8"),
             "night_demand_forecast.csv",
             "text/csv",
         )
     with dl2:
         st.download_button(
-            "Download Forecast Validation Metrics (CSV)",
+            "Download Forecast Accuracy Results (CSV)",
             fmetrics.to_csv(index=False).encode("utf-8"),
             "forecast_validation_metrics.csv",
             "text/csv",

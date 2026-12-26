@@ -31,12 +31,12 @@ SUGGESTED_QUESTIONS = [
 ]
 
 STATUS_LABELS = {
-    "ok": ("Verified Aggregate", "badge-match"),
-    "unsupported": ("Unsupported", "badge-warn"),
-    "refused_privacy": ("Privacy Guard", "badge-block"),
-    "refused_security": ("Security Guard", "badge-block"),
-    "suppressed": ("Suppressed (k < 20)", "badge-warn"),
-    "invalid_input": ("Invalid Input", "badge-warn"),
+    "ok": ("From Summary Data", "badge-match"),
+    "unsupported": ("Not Covered", "badge-warn"),
+    "refused_privacy": ("Kept Private", "badge-block"),
+    "refused_security": ("Not Allowed", "badge-block"),
+    "suppressed": ("Hidden (Low Count)", "badge-warn"),
+    "invalid_input": ("Check Question", "badge-warn"),
 }
 
 
@@ -87,29 +87,29 @@ def _render_answer(ans: ChatAnswer, idx: int) -> None:
         )
 
     if ans.explanation or ans.filters_used or ans.source_reference:
-        with st.expander("How this was calculated & data source", expanded=False):
+        with st.expander("How I calculated this", expanded=False):
             if ans.explanation:
-                st.markdown(f"**Calculation:** {ans.explanation}")
+                st.markdown(f"**How it works:** {ans.explanation}")
             if ans.filters_used:
-                st.markdown(f"**Scope / Filters:** {ans.filters_used}")
+                st.markdown(f"**Period & scope:** {ans.filters_used}")
             if ans.source_reference:
-                st.markdown(f"**Approved Source (`data/public/`):** `{ans.source_reference}`")
+                st.markdown(f"**Source table:** `{ans.source_reference}`")
 
 
 def render(data: dict[str, Any], fs: FilterState) -> None:
     render_header(
-        "Ask the Data — Aggregate-Only Assistant (Bonus 3)",
-        "Deterministic natural-language router over verified `data/public/` aggregates · Zero raw data · Zero arbitrary SQL execution",
+        "Ask the Data — Explore the Night Owl Data",
+        "Ask questions about Night Owl orders, sales, delivery, and contribution margin. The answers come from the summary data prepared for this dashboard.",
     )
 
     st.info(
-        "Answers are generated from privacy-protected aggregate data. Individual customer and order records are not available."
+        "You can explore overall business results here. Individual customer and order details are kept private."
     )
 
     if "ask_history" not in st.session_state:
         st.session_state["ask_history"] = []
 
-    st.markdown("#### Example Questions")
+    st.markdown("#### Try One of These Questions")
     c_left, c_right = st.columns(2)
     clicked_q: str | None = None
     for i, sq in enumerate(SUGGESTED_QUESTIONS):
@@ -118,7 +118,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             if st.button(sq, key=f"sq_btn_{i}", width="stretch"):
                 clicked_q = sq
 
-    user_q = st.chat_input("Ask a question about Night Owl aggregates (e.g., 'Are night orders profitable?')")
+    user_q = st.chat_input("Ask a question (for example: 'Are night orders profitable?')")
 
     pending_q = clicked_q or user_q
     if pending_q is not None:
@@ -128,9 +128,9 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     if st.session_state["ask_history"]:
         col_h1, col_h2 = st.columns([4, 1])
         with col_h1:
-            st.markdown("#### Conversation History")
+            st.markdown("#### Your Questions & Answers")
         with col_h2:
-            if st.button("Clear History", width="stretch"):
+            if st.button("Clear Chat", width="stretch"):
                 st.session_state["ask_history"] = []
                 st.rerun()
 
@@ -140,4 +140,4 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             with st.chat_message("assistant"):
                 _render_answer(ans, idx)
     else:
-        st.caption("Click any suggested question above or type your own question below to get a verified aggregate answer.")
+        st.caption("Click any question above or type your own below.")

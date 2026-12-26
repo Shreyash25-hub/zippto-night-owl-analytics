@@ -59,7 +59,7 @@ def main() -> None:
         """
         <div style="padding:0.2rem 0 0.6rem 0;border-bottom:1px solid #263349;margin-bottom:0.8rem;">
             <div style="font-size:1.15rem;font-weight:700;color:#F1F5F9;">Zippto Night Owl</div>
-            <div style="font-size:0.78rem;color:#94A3B8;">Round 2 Analytics Dashboard · v1.1</div>
+            <div style="font-size:0.78rem;color:#94A3B8;">Data Analysis Project</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -71,8 +71,8 @@ def main() -> None:
 
     st.sidebar.markdown("---")
     st.sidebar.caption(
-        "Night = 00:00–04:00 IST · Launch = 28 Sep 2026 IST · "
-        "All metrics served from verified aggregate-only public tables (k ≥ 20)."
+        "Night = 12 AM–4 AM IST · Launch = 28 Sep 2026 · "
+        "Numbers come from summary tables with personal details kept private."
     )
 
     PAGES[page_name](data, fs)

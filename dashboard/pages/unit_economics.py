@@ -38,16 +38,16 @@ def _compute_fixed_cost(ue_night: pd.DataFrame, cal_sub: pd.DataFrame, full_arms
 
 def render(data: dict[str, Any], fs: FilterState) -> None:
     render_header(
-        "Unit Economics & Fixed Store-Cost Analysis",
-        "Aggregate-only view · Exact totals served from unsuppressed coarse summaries (k ≥ 21 refunds); suppressed cells never summed",
+        "Unit Economics — Do Night Orders Make Money?",
+        "Step-by-step contribution breakdown after discounts, delivery fees, refunds, rider pay, packaging, and night store costs",
     )
 
     st.markdown(
         """
         <div class="exec-takeaway">
-            <b>Profitability Takeaway (Post-Launch Baseline):</b>
-            Night orders are <b>variable-contribution positive (+₹45.87 / order)</b> before fixed dark-store overhead (+₹44.85 to +₹47.12 across all 4 cities), even at ₹58 rider payouts.
-            Full night margin turns negative (<b>−₹24.36 / order</b>; −₹7.15 L total) because <b>₹20.61 L</b> in fixed store-night costs (896 store-nights × ₹2,300) is spread thinly in low-density cities (Hyderabad: 22.6 orders/store-night; Gurugram: 23.4).
+            <b>Why Night Owl loses money overall (Weeks 9–16):</b>
+            Every night order actually earns <b>+₹45.87 before fixed store costs</b> (between +₹44.85 and +₹47.12 across all 4 cities), even after ₹58 rider pay.
+            The overall night loss (<b>−₹24.36 per order</b>, or −₹7.15 L total) comes from paying <b>₹20.61 L</b> in fixed night store costs (896 store-nights × ₹2,300). That cost hits hardest in lower-volume cities like Hyderabad (22.6 orders per store-night) and Gurugram (23.4).
         </div>
         """,
         unsafe_allow_html=True,
@@ -57,8 +57,8 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     ue = exact_df.loc[exact_df["ue_orders"] > 0] if not exact_df.empty else pd.DataFrame()
     if ue.empty:
         st.warning(
-            "Exact post-launch unit economics are not disclosed for this custom sub-slice (prevents low-count refund recovery where 0 < refund_count < 20). "
-            "Select full post-launch window (Weeks 9–16), all hour bands, or both experiment arms."
+            "Contribution numbers are hidden for this custom slice because there are too few orders and refunds to show them safely. "
+            "Try selecting Weeks 9–16, all hour bands, or both Free Delivery and Control groups."
         )
         return
 
@@ -66,7 +66,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     full_arms = len(fs.experiment_groups) == 2
 
     if not full_arms:
-        st.info("Single experiment arm selected: night store cost shown uses order-level allocation. Switch to both arms for full calendar store-night cost reconciliation.")
+        st.info("You selected only one experiment group, so night store cost is split by order share. Select both groups to see the full store-night cost.")
 
     ue_night = ue.loc[ue["period"] == "night"]
     ue_day = ue.loc[ue["period"] == "day"]
@@ -79,37 +79,37 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
 
     k1, k2, k3, k4, k5 = st.columns(5)
     with k1:
-        render_kpi_card("CM Before Store Cost", fmt_inr(cm_before_total), f"{fmt_inr_exact(cm_before_total / n_ord)} / order", "pos")
+        render_kpi_card("Contribution Before Store Cost", fmt_inr(cm_before_total), f"{fmt_inr_exact(cm_before_total / n_ord)} / order", "pos")
     with k2:
         render_kpi_card(
             "Fixed Night Store Cost",
             fmt_inr(-night_fixed),
-            f"{n_store_nights:,} store-nights" if n_store_nights > 0 else "order-allocated",
+            f"{n_store_nights:,} store-nights" if n_store_nights > 0 else "split by order share",
             "neg" if night_fixed > 0 else "neutral",
         )
     with k3:
-        render_kpi_card("Full Contribution Margin", fmt_inr(full_cm_total), f"{fmt_inr_exact(full_cm_total / n_ord)} / order", "pos" if full_cm_total >= 0 else "neg")
+        render_kpi_card("Final Contribution", fmt_inr(full_cm_total), f"{fmt_inr_exact(full_cm_total / n_ord)} / order", "pos" if full_cm_total >= 0 else "neg")
     with k4:
         n_n = int(ue_night["ue_orders"].sum())
         if n_n > 0:
             n_var = float(ue_night["contribution_before_store_inr"].sum()) / n_n
             n_cm = (float(ue_night["contribution_before_store_inr"].sum()) - night_fixed) / n_n
-            render_kpi_card("Night Full CM / Order", fmt_inr_exact(n_cm), f"Pre-store: {fmt_inr_exact(n_var)}", "neg" if n_cm < 0 else "pos")
+            render_kpi_card("Night Contribution / Order", fmt_inr_exact(n_cm), f"Before store cost: {fmt_inr_exact(n_var)}", "neg" if n_cm < 0 else "pos")
         else:
-            render_kpi_card("Night Full CM / Order", "N/A", "No night orders", "neutral")
+            render_kpi_card("Night Contribution / Order", "N/A", "No night orders", "neutral")
     with k5:
         n_d = int(ue_day["ue_orders"].sum())
         if n_d > 0:
             d_cm = float(ue_day["contribution_before_store_inr"].sum()) / n_d
-            render_kpi_card("Day Full CM / Order", fmt_inr_exact(d_cm), "Zero night store cost", "pos")
+            render_kpi_card("Day Contribution / Order", fmt_inr_exact(d_cm), "No night store cost", "pos")
         else:
-            render_kpi_card("Day Full CM / Order", "N/A", "No day orders", "neutral")
+            render_kpi_card("Day Contribution / Order", "N/A", "No day orders", "neutral")
 
     # Waterfall controls & chart
     wf_col1, _ = st.columns([1.0, 2.2])
     with wf_col1:
-        wf_scope = st.radio("Waterfall Slice", ["Night (00–04 IST)", "Day (04–24 IST)", "Overall Filtered"], index=0)
-        wf_basis = st.radio("Display Basis", ["Per Order (₹)", "Total (₹)"], index=0)
+        wf_scope = st.radio("Show Breakdown For", ["Night (00–04 IST)", "Day (04–24 IST)", "Overall Filtered"], index=0)
+        wf_basis = st.radio("Show Values As", ["Per Order (₹)", "Total (₹)"], index=0)
 
     if wf_scope == "Night (00–04 IST)":
         wf_df, wf_fixed = ue_night, night_fixed
@@ -158,7 +158,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         )
         gmv_txt = fmt_inr_exact(gmv) if denom > 1 else fmt_inr(gmv)
         disc_txt = fmt_inr_exact(disc) if denom > 1 else fmt_inr(disc)
-        st.plotly_chart(style_fig(fig_wf, height=390, title=f"Financial Waterfall — {wf_scope} ({wf_basis}) | Gross GMV: {gmv_txt} | Disc: {disc_txt}"), width="stretch")
+        st.plotly_chart(style_fig(fig_wf, height=390, title=f"Contribution Bridge — {wf_scope} ({wf_basis}) | Gross GMV: {gmv_txt} | Discounts: {disc_txt}"), width="stretch")
     else:
         st.info(f"No post-launch orders in active filters for '{wf_scope}'.")
 
@@ -181,16 +181,17 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     with c_l:
         if not hourly_disc.empty:
             fig_hr = go.Figure()
-            fig_hr.add_trace(go.Bar(x=hourly_disc["order_hour_ist"], y=hourly_disc["full_cm_per_order"], name="Full CM / Order", marker_color=[ACCENT_NEG if v < 0 else ACCENT_TEAL for v in hourly_disc["full_cm_per_order"]]))
-            fig_hr.add_trace(go.Scatter(x=hourly_disc["order_hour_ist"], y=hourly_disc["var_cm_per_order"], name="CM Before Store Cost", mode="lines+markers", line=dict(color=ACCENT_BLUE, width=2)))
+            fig_hr.add_trace(go.Bar(x=hourly_disc["order_hour_ist"], y=hourly_disc["full_cm_per_order"], name="Contribution / Order", marker_color=[ACCENT_NEG if v < 0 else ACCENT_TEAL for v in hourly_disc["full_cm_per_order"]]))
+            fig_hr.add_trace(go.Scatter(x=hourly_disc["order_hour_ist"], y=hourly_disc["var_cm_per_order"], name="Before Store Cost", mode="lines+markers", line=dict(color=ACCENT_BLUE, width=2)))
             fig_hr.add_hline(y=0, line_color="#64748B", line_width=1)
-            fig_hr.update_xaxes(dtick=1, range=[-0.6, 23.6], title="IST Hour")
-            fig_hr.update_yaxes(title="₹ / Order")
+            fig_hr.update_xaxes(dtick=1, range=[-0.6, 23.6], title="Hour of Day (IST)")
+            fig_hr.update_yaxes(title="Contribution / Order (₹)")
             n_nd = int((hourly["status"] == "Not disclosed").sum())
-            suffix = f" ({n_nd} hr(s) not disclosed)" if n_nd > 0 else ""
-            st.plotly_chart(style_fig(fig_hr, height=340, title=f"CM / Order by Hour{suffix}"), width="stretch")
+            st.plotly_chart(style_fig(fig_hr, height=340, title="Contribution / Order by Hour"), width="stretch")
+            if n_nd > 0:
+                st.caption(f"{n_nd} hour(s) are hidden here because there are not enough orders or refunds in those hours to show them safely.")
         else:
-            st.info("Hourly CM not disclosed for this slice (low-count refund suppression active).")
+            st.info("Hourly contribution figures are hidden for this slice because there are not enough orders or refunds to show them safely.")
 
     # Exact unsuppressed hour-band summary (from agg_sum_wchb)
     hb_raw = data["agg_sum_wchb"]
@@ -220,8 +221,8 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             )
         )
         fig_hb.add_hline(y=0, line_color="#64748B", line_width=1)
-        fig_hb.update_yaxes(title="Full CM / Order (₹)")
-        st.plotly_chart(style_fig(fig_hb, height=340, title="Full CM / Order by Hour Band (Exact, Post-Launch)"), width="stretch")
+        fig_hb.update_yaxes(title="Contribution / Order (₹)")
+        st.plotly_chart(style_fig(fig_hb, height=340, title="Contribution / Order by Time Band (Weeks 9–16)"), width="stretch")
 
     # Row 3: City Night Bridge + Fixed-Cost Sensitivity
     c3, c4 = st.columns(2)
@@ -238,26 +239,26 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             city_n = city_n.sort_values("full_cm_per_order")
 
             fig_cn = go.Figure()
-            fig_cn.add_trace(go.Bar(x=city_n["city_clean"], y=city_n["cm_before_per_order"], name="Variable CM / Order", marker_color=ACCENT_TEAL))
-            fig_cn.add_trace(go.Bar(x=city_n["city_clean"], y=city_n["store_per_order"], name="Fixed Store Drag / Order", marker_color=ACCENT_NEG))
-            fig_cn.add_trace(go.Scatter(x=city_n["city_clean"], y=city_n["full_cm_per_order"], name="Full CM / Order", mode="markers+text", text=[f"₹{v:.2f}" for v in city_n["full_cm_per_order"]], textposition="bottom center", marker=dict(size=10, color="#F59E0B")))
-            fig_cn.update_layout(barmode="relative", yaxis_title="₹ / Night Order")
+            fig_cn.add_trace(go.Bar(x=city_n["city_clean"], y=city_n["cm_before_per_order"], name="Before Store Cost", marker_color=ACCENT_TEAL))
+            fig_cn.add_trace(go.Bar(x=city_n["city_clean"], y=city_n["store_per_order"], name="Fixed Store Cost", marker_color=ACCENT_NEG))
+            fig_cn.add_trace(go.Scatter(x=city_n["city_clean"], y=city_n["full_cm_per_order"], name="Final Contribution / Order", mode="markers+text", text=[f"₹{v:.2f}" for v in city_n["full_cm_per_order"]], textposition="bottom center", marker=dict(size=10, color="#F59E0B")))
+            fig_cn.update_layout(barmode="relative", yaxis_title="Contribution / Order (₹)")
             fig_cn.add_hline(y=0, line_color="#64748B", line_width=1)
-            st.plotly_chart(style_fig(fig_cn, height=340, title="City Night Bridge: Variable CM vs Fixed Store Drag"), width="stretch")
+            st.plotly_chart(style_fig(fig_cn, height=340, title="How Store Costs Affect Night Contribution by City"), width="stretch")
         else:
-            st.info("Select night period to view city night fixed-store drag.")
+            st.info("Select the Night period to compare store costs across cities.")
 
     with c4:
         sens = data["night_hourly_sens"].copy()
         fig_s = go.Figure()
-        fig_s.add_trace(go.Bar(x=[f"0{int(h)}:00" for h in sens["order_hour_ist"]], y=sens["full_cm_per_order_inr"], name="Order-Based Allocation", marker_color=ACCENT_BLUE))
-        fig_s.add_trace(go.Bar(x=[f"0{int(h)}:00" for h in sens["order_hour_ist"]], y=sens["equal_hour_full_cm_per_order_inr"], name="Equal-Hour Split (₹515.2k / hr)", marker_color=ACCENT_NEG))
-        fig_s.update_layout(barmode="group", yaxis_title="Full CM / Order (₹)", xaxis_title="Night Hour (IST)")
+        fig_s.add_trace(go.Bar(x=[f"0{int(h)}:00" for h in sens["order_hour_ist"]], y=sens["full_cm_per_order_inr"], name="Split by Order Share", marker_color=ACCENT_BLUE))
+        fig_s.add_trace(go.Bar(x=[f"0{int(h)}:00" for h in sens["order_hour_ist"]], y=sens["equal_hour_full_cm_per_order_inr"], name="Equal Split per Hour (₹515.2k / hr)", marker_color=ACCENT_NEG))
+        fig_s.update_layout(barmode="group", yaxis_title="Contribution / Order (₹)", xaxis_title="Night Hour (IST)")
         fig_s.add_hline(y=0, line_color="#64748B", line_width=1)
-        st.plotly_chart(style_fig(fig_s, height=340, title="Fixed-Cost Sensitivity: Night Hours (All 4 Cities Baseline)"), width="stretch")
+        st.plotly_chart(style_fig(fig_s, height=340, title="What If Store Costs Were Split Equally Across Night Hours?"), width="stretch")
 
     # Store-level weekly aggregate view (NEVER sums suppressed weekly refund/CM cells!)
-    with st.expander("Store-Level Night Performance (Weekly Aggregate — Refund/CM Suppressed Where k < 20)"):
+    with st.expander("Night Performance by Store (Weekly Totals — Some Contribution Cells Hidden)"):
         sw = filter_store_weekly(data, fs)
         sw_n = sw.loc[sw["period"] == "night"]
         if not sw_n.empty:
@@ -275,7 +276,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                         "store_nights": st_nights,
                         "orders_per_store_night": round(n_ord_s / st_nights, 2) if st_nights > 0 else None,
                         "fixed_cost_inr": round(fixed_s, 2),
-                        "full_cm_status": "Not disclosed" if has_supp else "Disclosed",
+                        "full_cm_status": "Hidden (too few refunds)" if has_supp else "Shown",
                         "full_cm_inr": None if has_supp else round(float(grp["contribution_before_store_inr"].sum()) - fixed_s, 2),
                         "full_cm_per_order_inr": None if has_supp else round((float(grp["contribution_before_store_inr"].sum()) - fixed_s) / n_ord_s, 2),
                     }
@@ -283,16 +284,29 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             st_sum = pd.DataFrame(st_rows).sort_values(["city_clean", "orders_per_store_night"], ascending=[True, False])
             st_disp = st_sum.copy()
             for col in ("full_cm_inr", "full_cm_per_order_inr"):
-                st_disp[col] = st_disp[col].apply(lambda v: "Not disclosed" if pd.isna(v) else f"₹{v:,.2f}")
+                st_disp[col] = st_disp[col].apply(lambda v: "Hidden" if pd.isna(v) else f"₹{v:,.2f}")
+            st_disp = st_disp.rename(
+                columns={
+                    "store_id": "Store",
+                    "city_clean": "City",
+                    "night_orders": "Night Orders",
+                    "store_nights": "Store-Nights",
+                    "orders_per_store_night": "Orders / Store-Night",
+                    "fixed_cost_inr": "Fixed Store Cost (₹)",
+                    "full_cm_status": "Contribution Visibility",
+                    "full_cm_inr": "Final Contribution (₹)",
+                    "full_cm_per_order_inr": "Contribution / Order (₹)",
+                }
+            )
             st.dataframe(st_disp, width="stretch", hide_index=True)
-            st.download_button("Download Store-Level Summary (CSV)", st_disp.to_csv(index=False).encode("utf-8"), "store_level_night_summary.csv", "text/csv")
+            st.download_button("Download Store-Level Night Results (CSV)", st_disp.to_csv(index=False).encode("utf-8"), "store_level_night_summary.csv", "text/csv")
         else:
-            st.info("Select night period & post-launch weeks to view night-enabled store aggregates.")
+            st.info("Select the Night period and post-launch weeks to view store-level night results.")
 
     dl1, dl2, dl3 = st.columns(3)
     with dl1:
-        st.download_button("Download Hourly UE (CSV)", hourly.to_csv(index=False).encode("utf-8"), "filtered_hourly_ue.csv", "text/csv")
+        st.download_button("Download Contribution by Hour (CSV)", hourly.to_csv(index=False).encode("utf-8"), "filtered_hourly_ue.csv", "text/csv")
     with dl2:
-        st.download_button("Download Hour-Band UE (CSV)", hb.to_csv(index=False).encode("utf-8"), "filtered_hour_band_ue.csv", "text/csv")
+        st.download_button("Download Contribution by Time Band (CSV)", hb.to_csv(index=False).encode("utf-8"), "filtered_hour_band_ue.csv", "text/csv")
     with dl3:
-        st.download_button("Download Equal-Hour Sensitivity (CSV)", sens.to_csv(index=False).encode("utf-8"), "night_hourly_cost_sensitivity.csv", "text/csv")
+        st.download_button("Download Night Cost Split Comparison (CSV)", sens.to_csv(index=False).encode("utf-8"), "night_hourly_cost_sensitivity.csv", "text/csv")

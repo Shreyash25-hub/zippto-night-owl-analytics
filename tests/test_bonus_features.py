@@ -122,7 +122,12 @@ def test_bonus3_invalid_filters(pub_data: dict, question: str) -> None:
 def test_bonus3_suppressed_groups(pub_data: dict, question: str) -> None:
     ans = answer_question(question, pub_data)
     assert ans.status == "suppressed"
-    assert "suppressed" in ans.answer_text.lower() or "not disclosed" in ans.title.lower()
+    assert (
+        "hidden" in ans.answer_text.lower()
+        or "hidden" in ans.title.lower()
+        or "suppressed" in ans.answer_text.lower()
+        or "not disclosed" in ans.title.lower()
+    )
 
 
 @pytest.mark.parametrize(

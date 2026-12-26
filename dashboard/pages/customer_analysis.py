@@ -22,8 +22,8 @@ from dashboard.components.theme import (
 
 def render(data: dict[str, Any], fs: FilterState) -> None:
     render_header(
-        "Customer Behaviour & Repeat Analysis (Bonus 1)",
-        f"Aggregate-only view · {fs.scope_label} · Binned frequency (1–5, 6+) with k ≥ 20 minimum group size",
+        "Customers & Repeat Buying",
+        f"{fs.scope_label} · How often customers order at night, and whether they order more during the day",
     )
 
     bonus_a = data["bonus_a_df"].copy()
@@ -40,9 +40,9 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     st.markdown(
         f"""
         <div class="exec-takeaway">
-            <b>Key Takeaway (Post-Launch Baseline, Full 42,000-Customer Population):</b>
-            Night demand is highly habitual: <b>85.72%</b> of night buyers (7,687 / 8,968) placed 2+ night orders.
-            Comparing <b>all 42,000 customers</b> (zero-order users included), night buyers (<i>n</i> = {int(nb_row['customers']):,}) and other customers (<i>n</i> = {int(ob_row['customers']):,}) show virtually identical daytime ordering (<b>{nb_ord:.2f} vs {ob_ord:.2f}</b> day orders/customer, Welch <i>p</i> = 0.960; {fmt_inr_exact(nb_gmv)} vs {fmt_inr_exact(ob_gmv)}, <i>p</i> = 0.946 — <i>strictly observational, not causal</i>).
+            <b>What the numbers show (Weeks 9–16, all 42,000 customers):</b>
+            Night Owl has strong repeat buying: <b>85.72%</b> of night buyers (7,687 out of 8,968) ordered at least twice.
+            During the day, night buyers (<i>n</i> = {int(nb_row['customers']):,}) and other customers (<i>n</i> = {int(ob_row['customers']):,}) ordered almost the same amount: <b>{nb_ord:.2f} vs {ob_ord:.2f}</b> day orders per customer (<i>p</i> = 0.960; {fmt_inr_exact(nb_gmv)} vs {fmt_inr_exact(ob_gmv)}, <i>p</i> = 0.946). This is a comparison, not proof that night buying causes different daytime habits.
         </div>
         """,
         unsafe_allow_html=True,
@@ -64,8 +64,8 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
 
     if len(win_vals) == 2:
         st.caption(
-            "Showing post-launch window totals for active/repeat buyer counts (customers overlap across pre/post launch). "
-            "Weekly repeat trend shows all selected weeks."
+            "Active and repeat customer counts below use Weeks 9–16 so the same customer is not counted twice across periods. "
+            "The weekly repeat line chart shows every week you selected."
         )
         win_vals_cust = [True]
     else:
@@ -165,14 +165,14 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                     textposition="outside",
                 )
             )
-            fig_freq.update_xaxes(title="Night Orders per Buyer (Binned, 6+ Cap)")
+            fig_freq.update_xaxes(title="Night Orders per Buyer (6+ grouped)")
             fig_freq.update_yaxes(title="Customers")
             st.plotly_chart(
-                style_fig(fig_freq, height=330, title="Night Order Frequency Distribution (k ≥ 20/bin)"),
+                style_fig(fig_freq, height=330, title="How Many Times Did Night Customers Order?"),
                 width="stretch",
             )
         else:
-            st.info("Select night period and post-launch weeks to view night frequency distribution.")
+            st.info("Select the Night period and post-launch weeks to see how often night customers ordered.")
 
     # Weekly Repeat Rate Trend
     wcr = data["agg_weekly_cust_rep"]
@@ -202,19 +202,19 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
     )
     fig_rw.update_xaxes(dtick=1)
     st.plotly_chart(
-        style_fig(fig_rw, height=300, title="Weekly Repeat Rate Trend (Within-Week 2+ Orders)"),
+        style_fig(fig_rw, height=300, title="How Often Did Customers Order Twice in the Same Week?"),
         width="stretch",
     )
 
     # PRIMARY BONUS 1 PANEL — Consistent Full 42,000-Customer Population
     st.markdown("---")
     st.markdown(
-        "#### Bonus 1 — Do Night Customers Order More During the Day? *(Full 42,000-Customer Cohort, Observational)*"
+        "#### Daytime Habits of Night Owl Customers"
     )
     st.caption(
-        "Population definition matches `reports/bonus_analyses.md` and `public_bonus_a_night_vs_day.csv`: "
-        "all 42,000 registered customers post-launch (Weeks 9–16), including customers with zero post-launch orders. "
-        "Night Customers (≥1 night order) vs Other Customers (0 night orders). City/arm sidebar filters do not alter this fixed 42,000-user comparison."
+        "This compares all 42,000 registered customers after launch (Weeks 9–16), including customers who placed zero orders. "
+        "Night buyers ordered at least once at night; other customers never ordered at night. "
+        "Sidebar city and group filters do not change this full 42,000-customer comparison."
     )
 
     b1, b2, b3, b4 = st.columns(4)
@@ -222,28 +222,28 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
         render_kpi_card(
             "Day Orders / Customer",
             f"{nb_ord:.4f} vs {ob_ord:.4f}",
-            f"Diff {nb_ord - ob_ord:+.4f} (Welch p = 0.960)",
+            f"Diff {nb_ord - ob_ord:+.4f} (p = 0.960)",
             "neutral",
         )
     with b2:
         render_kpi_card(
-            "Day GMV / Customer",
+            "Day Spend / Customer",
             f"{fmt_inr_exact(nb_gmv)} vs {fmt_inr_exact(ob_gmv)}",
-            f"Diff {fmt_inr_exact(nb_gmv - ob_gmv)} (Welch p = 0.946)",
+            f"Diff {fmt_inr_exact(nb_gmv - ob_gmv)} (p = 0.946)",
             "neutral",
         )
     with b3:
         render_kpi_card(
-            "Day Repeat Rate (≥2)",
+            "Day Repeat Rate (2+)",
             f"{nb_rep:.2f}% vs {ob_rep:.2f}%",
             f"Diff {nb_rep - ob_rep:+.2f} pp",
             "neutral",
         )
     with b4:
         render_kpi_card(
-            "Day Buyer Share (≥1)",
+            "Ordered in Day (1+)",
             f"{float(nb_row['day_buyer_share_pct']):.2f}% vs {float(ob_row['day_buyer_share_pct']):.2f}%",
-            "Non-causal observational split",
+            "Comparison only (not causal)",
             "info",
         )
 
@@ -259,46 +259,46 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
                 textposition="outside",
             )
         )
-        fig_obs.update_yaxes(title="Avg Day Orders / Customer (All 42k)", range=[0, 4.3])
+        fig_obs.update_yaxes(title="Average Day Orders per Customer", range=[0, 4.3])
         st.plotly_chart(
-            style_fig(fig_obs, height=295, title="Day Orders per Customer — Full 42,000-User Cohort"),
+            style_fig(fig_obs, height=295, title="Do Night Buyers Order More During the Day?"),
             width="stretch",
         )
     with o2:
         disp_b1 = bonus_a.rename(
             columns={
-                "segment": "Segment",
+                "segment": "Customer Group",
                 "customers": "Customers",
-                "day_orders_per_customer": "Day Orders / Cust",
-                "day_gmv_per_customer": "Day GMV / Cust (₹)",
-                "day_repeat_rate_pct": "Day Repeat %",
-                "day_buyer_share_pct": "Day Buyer %",
+                "day_orders_per_customer": "Day Orders / Customer",
+                "day_gmv_per_customer": "Day Spend / Customer (₹)",
+                "day_repeat_rate_pct": "Day Repeat Rate (%)",
+                "day_buyer_share_pct": "Ordered in Day (%)",
             }
         )
         st.dataframe(disp_b1, width="stretch", hide_index=True)
         st.markdown(
             """
             <div class="insight-box">
-                <b>Business Conclusion (Observational — Not Causal):</b> There is <b>no evidence</b> that night buyers order more (or less) during daytime than other customers (<i>p</i> ≈ 0.95). Night Owl buyers behave like a representative cross-section of Zippto's customer base rather than a separate daytime power-user niche.
-                <i>Note: non-significance does not prove exact equality.</i>
+                <b>What this means:</b> Night buyers look a lot like regular Zippto customers during the day. There is no real difference in daytime orders or spend (<i>p</i> ≈ 0.95).
+                This is only a comparison of groups — it does not prove that buying at night causes or changes daytime ordering, and a non-significant result does not prove the two groups are identical.
             </div>
             """,
             unsafe_allow_html=True,
         )
 
     st.download_button(
-        "Download Full 42k Bonus 1 Comparison (CSV)",
+        "Download Daytime Comparison (All 42,000 Customers, CSV)",
         bonus_a.to_csv(index=False).encode("utf-8"),
         "bonus_a_night_vs_day_customers.csv",
         "text/csv",
     )
 
     # Secondary filterable ACTIVE-BUYER slice clearly separated inside expander
-    with st.expander("Explore Active-Buyer-Only Daytime Breakdown (Filtered by City & Experiment Group)"):
+    with st.expander("See Active Buyers Only (Filtered by City and Experiment Group)"):
         st.caption(
-            "Denominator note: This supplemental slice includes ONLY active post-launch buyers "
-            "(37,580 total = 8,968 Night Buyers + 28,612 Day-Only Buyers) and **excludes 4,420 zero-order customers**. "
-            "Because zero-order users are excluded from the Day-Only denominator, its averages are structurally higher than the full 42,000-customer comparison above."
+            "This extra table only counts customers who placed at least one order after launch "
+            "(37,580 customers: 8,968 night buyers and 28,612 day-only buyers). It leaves out the 4,420 customers who did not order, "
+            "so the day-only averages look higher than the full 42,000-customer table above."
         )
         obs_raw = data["agg_obs_nd_city"]
         obs_f = obs_raw.loc[
@@ -315,9 +315,21 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             obs["avg_day_orders_active"] = (obs["day_orders"] / obs["active_buyers"]).round(4)
             obs["avg_day_gmv_active"] = (obs["day_gmv_inr"] / obs["active_buyers"]).round(2)
             obs["day_repeat_pct_active"] = (100.0 * obs["day_repeat_customers"] / obs["active_buyers"]).round(2)
-            st.dataframe(obs, width="stretch", hide_index=True)
+            obs_disp = obs.rename(
+                columns={
+                    "segment": "Customer Group",
+                    "active_buyers": "Active Buyers",
+                    "day_orders": "Day Orders",
+                    "day_gmv_inr": "Day Spend (₹)",
+                    "day_repeat_customers": "Repeat Day Buyers",
+                    "avg_day_orders_active": "Avg Day Orders",
+                    "avg_day_gmv_active": "Avg Day Spend (₹)",
+                    "day_repeat_pct_active": "Day Repeat Rate (%)",
+                }
+            )
+            st.dataframe(obs_disp, width="stretch", hide_index=True)
             st.download_button(
-                "Download Active-Buyer-Only Slice (CSV)",
+                "Download Active-Buyer Daytime Table (CSV)",
                 obs.to_csv(index=False).encode("utf-8"),
                 "customer_active_buyers_day_activity.csv",
                 "text/csv",
@@ -326,7 +338,7 @@ def render(data: dict[str, Any], fs: FilterState) -> None:
             st.info("Select at least one city and experiment group to view the active-buyer breakdown.")
 
     st.download_button(
-        "Download Weekly Repeat Table (CSV)",
+        "Download Weekly Repeat Rates (CSV)",
         rep_wk.to_csv(index=False).encode("utf-8"),
         "customer_weekly_repeat.csv",
         "text/csv",
